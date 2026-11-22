@@ -4,7 +4,7 @@
    as they are deployed), falling back to the cache when offline. The cache
    name carries the version — bump it whenever the shell changes so old
    caches are deleted on activate. */
-const CACHE = 'bluff-v7';
+const CACHE = 'bluff-v8';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

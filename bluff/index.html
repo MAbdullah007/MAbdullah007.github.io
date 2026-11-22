@@ -9,15 +9,18 @@
 <meta property="og:description" content="Tap to join my Bluff room. Play in your browser, no install needed.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d4d2b">
+<meta name="theme-color" content="#0b0f12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d4d2b'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23f2c14e' font-family='Georgia' font-weight='bold'>B</text></svg>">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #07271a;
-    color: #f4f1e6;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0b0f12;
+    color: #eef2f5;
     min-height: 100vh;
     overflow-x: hidden;
   }
@@ -28,15 +31,18 @@
   /* ---------- generic ---------- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 13px 20px; border-radius: 999px; font-size: 16px; font-weight: 700;
-    background: #f2c14e; color: #231a02; box-shadow: 0 3px 0 #b98f22, 0 6px 14px rgba(0,0,0,.35);
+    padding: 13px 20px; border-radius: 14px; font-size: 16px; font-weight: 700;
+    background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; box-shadow: 0 3px 0 #9a7414, 0 8px 18px rgba(0,0,0,.4);
     transition: transform .08s, filter .15s;
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b98f22; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a7414; }
   .btn:disabled { filter: grayscale(.7) brightness(.75); cursor: not-allowed; }
-  .btn.secondary { background: #e9e4d2; color: #20301f; box-shadow: 0 3px 0 #a9a58f, 0 6px 14px rgba(0,0,0,.3); }
-  .btn.ghost { background: rgba(255,255,255,.12); color: #f4f1e6; box-shadow: none; border: 1px solid rgba(255,255,255,.25); }
-  .btn.danger { background: #e05252; color: #fff; box-shadow: 0 3px 0 #93302f, 0 6px 14px rgba(0,0,0,.35); }
+  .btn.secondary { background: #e8edf2; color: #16202a; box-shadow: 0 3px 0 #93a1b0, 0 8px 18px rgba(0,0,0,.35); }
+  .btn.ghost { background: rgba(255,255,255,.08); color: #eef2f5; box-shadow: none; border: 1px solid rgba(255,255,255,.16); }
+  .btn.danger { background: linear-gradient(180deg, #f0564f, #d92d20); color: #fff; box-shadow: 0 3px 0 #7a1d16, 0 8px 18px rgba(0,0,0,.4); }
+  /* Action buttons carry a small second line (Stitch design). */
+  .actions .btn { flex-direction: column; gap: 0; line-height: 1.15; }
+  .actions .btn .bsub { font-size: 10.5px; font-weight: 600; opacity: .62; letter-spacing: .2px; }
   .btn.big { font-size: 18px; padding: 15px 26px; width: 100%; }
   .btn.small { padding: 8px 14px; font-size: 13px; }
   .field {
@@ -55,10 +61,10 @@
     font-family: Georgia, serif; font-size: 44px; font-weight: bold; color: #f2c14e;
     box-shadow: 0 10px 26px rgba(0,0,0,.5);
   }
-  .logo h1 { margin: 12px 0 2px; font-size: 40px; letter-spacing: .5px; }
+  .logo h1 { margin: 12px 0 2px; font-size: 40px; letter-spacing: .5px; font-family: "Playfair Display", Georgia, serif; font-weight: 700; }
   .logo p { margin: 0; opacity: .8; font-size: 14px; }
   .card-panel {
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    background: #12171b; border: 1px solid rgba(255,255,255,.1);
     border-radius: 18px; padding: 18px; margin-top: 18px;
   }
   .card-panel h2 { margin: 0 0 6px; font-size: 19px; }
@@ -67,7 +73,7 @@
   .row > * { flex: 1; }
   .seg { display: flex; background: rgba(0,0,0,.35); border-radius: 999px; padding: 4px; gap: 4px; }
   .seg button { flex: 1; padding: 9px 4px; border-radius: 999px; background: transparent; color: #cfd8cf; font-weight: 700; font-size: 14px; }
-  .seg button.on { background: #f2c14e; color: #231a02; }
+  .seg button.on { background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; }
   .toast {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
     background: #1d1d1d; color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px;
@@ -79,31 +85,45 @@
   /* ---------- top bar ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
-    padding: 10px 12px; background: rgba(5,26,17,.92); backdrop-filter: blur(6px);
-    border-bottom: 1px solid rgba(255,255,255,.08);
+    padding: 8px 12px; background: #101417; backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(255,255,255,.09);
   }
-  .topbar .title { font-weight: 800; font-size: 17px; margin-right: auto; }
+  .topbar .title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 20px; margin-right: auto; color: #fff; }
+  .topbar .title .bang { color: #f2c14e; }
   .landBtn { display: none; }
   @media (pointer: coarse) { .landBtn { display: inline-flex; } }
-  .topbar .chip { font-size: 12px; background: rgba(255,255,255,.12); padding: 5px 10px; border-radius: 999px; font-weight: 700; }
+  .topbar .chip { font-size: 12px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.12); color: #cbd5e1; padding: 5px 11px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .topbar .chip::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; margin-right: 6px; vertical-align: 1px; }
   .iconbtn {
-    width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.12);
-    color: #fff; font-size: 17px; display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.07);
+    color: #dbe4ea; font-size: 15px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  #leaveGameBtn { background: rgba(244,63,94,.18); color: #fda4af; border-color: rgba(244,63,94,.25); }
+  /* Very small phones: shrink the top bar so nothing overflows. */
+  @media (max-width: 380px) {
+    .topbar { gap: 5px; padding: 8px; }
+    .topbar .title { font-size: 18px; }
+    .topbar .chip { max-width: 104px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; padding: 4px 8px; }
+    .iconbtn { width: 30px; height: 30px; font-size: 13px; }
   }
 
   /* ---------- table ---------- */
-  #gameScreen { max-width: 640px; margin: 0 auto; padding: 0 10px 348px; }
+  #gameScreen { max-width: 640px; margin: 0 auto; padding: 0 10px 378px; }
   .felt {
-    margin-top: 8px; border-radius: 22px; padding: 10px 8px 10px;
-    background: radial-gradient(ellipse at 50% 38%, #1a7a45 0%, #0f5a30 55%, #0a4225 100%);
-    box-shadow: inset 0 0 0 3px rgba(242,193,78,.25), inset 0 0 60px rgba(0,0,0,.45), 0 14px 30px rgba(0,0,0,.4);
+    margin-top: 8px; border-radius: 30px; padding: 10px 8px 10px;
+    background: radial-gradient(ellipse at 50% 45%, #134e38 0%, #0a3021 60%, #04160e 100%);
+    border: 8px solid #1c140d;
+    box-shadow: inset 0 0 0 2px rgba(242,193,78,.16), inset 0 0 35px rgba(0,0,0,.8), 0 20px 40px -10px rgba(0,0,0,.9);
     min-height: 268px; position: relative;
   }
   .opponents { position: absolute; inset: 0; pointer-events: none; }
   .opp {
-    position: absolute; width: 90px; text-align: center; padding: 6px 5px 5px; pointer-events: auto;
-    border-radius: 14px; background: rgba(0,0,0,.32); border: 2px solid transparent;
+    position: absolute; width: auto; max-width: min(47%, 150px); text-align: left; padding: 5px 12px 5px 5px; pointer-events: auto;
+    border-radius: 999px; background: rgba(0,0,0,.6); border: 2px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: 7px; backdrop-filter: blur(4px);
   }
+  .opp .pinfo { min-width: 0; }
+  .opp .ptag { font-size: 8.5px; background: #1e293b; color: #cbd5e1; padding: 1px 5px; border-radius: 5px; font-weight: 800; vertical-align: 2px; }
   .opponents.n1 .slot0 { top: 6px; left: 50%; transform: translateX(-50%); }
   .opponents.n2 .slot0 { top: 6px; left: 6px; }
   .opponents.n2 .slot1 { top: 6px; right: 6px; }
@@ -121,62 +141,74 @@
   .opponents.n5 .slot4 { right: 4px; top: 55%; }
   .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 384px; }
   @media (max-width: 350px) {
-    .opp { width: 82px; padding: 6px 4px 5px; }
-    .opp .avatar { width: 34px; height: 34px; font-size: 13px; }
+    .opp { max-width: 45%; padding: 4px 9px 4px 4px; }
+    .opp .avatar { width: 30px; height: 30px; font-size: 12px; }
   }
   .opp.active { border-color: #f2c14e; box-shadow: 0 0 0 3px rgba(242,193,78,.25), 0 0 18px rgba(242,193,78,.35); }
+  .opp.active .nm { color: #fed766; }
   .opp.responding { border-color: #6ec1ff; }
   .opp .avatar {
-    width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 3px; display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; margin: 0; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 14px; color: #10240f;
   }
-  .opp .nm { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .opp .ct { font-size: 11px; opacity: .85; }
-  .opp .dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #57d977; border: 2px solid #0a4225; }
+  .opp .nm { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+  .opp .ct { font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
+  .opp .dot { position: absolute; top: 3px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #57d977; border: 2px solid #0a3021; }
   .opp .dot.off { background: #e05252; }
-  .opp .thinking { font-size: 10px; color: #ffe9a8; font-weight: 700; min-height: 11px; }
+  .opp .thinking { font-size: 9.5px; color: #ffe9a8; font-weight: 700; }
+  .opp .thinking:empty { display: none; }
 
-  .center-area { text-align: center; padding: 100px 2px 2px; }
+  .center-area { text-align: center; padding: 84px 2px 2px; }
   /* 2 opponents sit in the top corners, so the centre can start higher. */
-  .felt.oc2 .center-area { padding-top: 78px; }
+  .felt.oc2 .center-area { padding-top: 64px; }
   /* When the claim builder is open, the bottom bar grows tall — shrink the
      table so its last line never slides underneath the bar. (Small screens
      only; the desktop layout already fits everything in flow.) */
   @media (max-width: 899px) {
     .felt.compact { min-height: 0; }
-    .felt.compact .center-area { padding-top: 86px; }
-    .felt.oc2.compact .center-area { padding-top: 52px; }
-    .felt.oc3.compact .center-area, .felt.oc4.compact .center-area, .felt.oc5.compact .center-area { padding-top: 90px; }
-    .felt.compact .pile-wrap, .felt.compact .pile-empty { height: 76px; }
-    .felt.compact .eventline { margin-top: 6px; }
+    .felt.compact .center-area { padding-top: 72px; }
+    .felt.oc2.compact .center-area { padding-top: 44px; }
+    .felt.oc3.compact .center-area, .felt.oc4.compact .center-area, .felt.oc5.compact .center-area { padding-top: 76px; }
+    .felt.compact .pile-wrap, .felt.compact .pile-empty { height: 84px; }
   }
   .felt.oc3 .center-area, .felt.oc4 .center-area, .felt.oc5 .center-area { padding-left: 100px; padding-right: 100px; }
   @media (max-width: 350px) {
     .felt.oc3 .center-area, .felt.oc4 .center-area, .felt.oc5 .center-area { padding-left: 88px; padding-right: 88px; }
   }
-  .pile-wrap { position: relative; width: 92px; height: 94px; margin: 4px auto 2px; }
+  .pile-wrap { position: relative; width: 78px; height: 102px; margin: 4px auto 2px; }
   .pile-card {
-    position: absolute; inset: 0; border-radius: 9px;
-    background: repeating-linear-gradient(45deg, #7a1f2b 0 7px, #932634 7px 14px);
-    border: 2px solid #e9e4d2; box-shadow: 0 4px 10px rgba(0,0,0,.4);
+    position: absolute; inset: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #7a1827, #400d15);
+    border: 2px solid rgba(242,193,78,.5); box-shadow: 0 6px 14px rgba(0,0,0,.5);
   }
+  .pile-card.top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-color: rgba(242,193,78,.85); }
+  .pile-emblem {
+    width: 27px; height: 27px; border-radius: 50%; border: 1px solid rgba(242,193,78,.45);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .pile-logo { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 9.5px; letter-spacing: 2.5px; color: rgba(242,193,78,.92); }
+  .pile-countrow { text-align: center; margin-top: 5px; }
   .pile-count {
-    position: absolute; right: -12px; top: -10px; background: #f2c14e; color: #231a02;
-    font-weight: 800; font-size: 13px; border-radius: 999px; padding: 3px 9px; box-shadow: 0 3px 8px rgba(0,0,0,.4); z-index: 3;
+    background: rgba(0,0,0,.8); color: #cbd5e1; border: 1px solid rgba(255,255,255,.22);
+    font-weight: 700; font-size: 10.5px; border-radius: 999px; padding: 2px 9px;
   }
+  .claim-badge-row { text-align: center; margin-top: 6px; }
   .pile-empty {
-    width: 92px; height: 94px; margin: 4px auto 2px; border-radius: 9px;
+    width: 78px; height: 102px; margin: 4px auto 2px; border-radius: 10px;
     border: 2px dashed rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center;
     font-size: 12px; opacity: .7; padding: 8px;
   }
-  .declare { font-size: 16px; font-weight: 800; min-height: 22px; }
-  .declare .rank { color: #f2c14e; }
+  .declare { font-size: 12.5px; font-weight: 600; color: #cbd5e1; min-height: 20px; margin-top: 5px; }
+  .declare .rank { color: #fed766; }
+  .declare .burned { color: #94a3b8; }
   .nextrank { font-size: 13px; opacity: .9; margin-top: 2px; }
   .nextrank b { color: #ffe9a8; }
-  .eventline {
-    margin: 8px auto 0; max-width: 460px; font-size: 13.5px; line-height: 1.45;
-    background: rgba(0,0,0,.42); border-radius: 12px; padding: 6px 12px; min-height: 30px;
+  .eventbar {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+    background: rgba(16,20,23,.85); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 7px 12px;
   }
+  .evdot { width: 8px; height: 8px; border-radius: 50%; background: #f2c14e; flex: 0 0 auto; animation: pulse 1.6s ease-in-out infinite; }
+  .eventline { flex: 1; font-size: 13px; line-height: 1.4; color: #e2e8f0; text-align: left; }
   .eventline .reveal { display: inline-flex; gap: 4px; vertical-align: middle; margin: 0 2px; }
   .minicard {
     display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 28px; padding: 0 3px;
@@ -192,12 +224,16 @@
   /* ---------- my area ---------- */
   .mybar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: linear-gradient(180deg, rgba(5,26,17,0) 0%, rgba(5,26,17,.96) 15%);
+    background: linear-gradient(180deg, rgba(11,15,18,0) 0%, rgba(11,15,18,.9) 20%);
     padding: 12px 10px calc(10px + env(safe-area-inset-bottom));
   }
-  .mybar-inner { max-width: 640px; margin: 0 auto; position: relative; }
-  .turn-banner { text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 8px; min-height: 20px; padding: 0 42px; }
-  .turn-banner.mine { color: #ffe9a8; }
+  .mybar-inner {
+    max-width: 640px; margin: 0 auto; position: relative;
+    background: #12171b; border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+    padding: 12px 12px 10px; box-shadow: 0 18px 40px rgba(0,0,0,.5);
+  }
+  .turn-banner { text-align: center; font-weight: 700; font-size: 14.5px; margin-bottom: 8px; min-height: 20px; padding: 0 42px; color: #e8edf2; }
+  .turn-banner.mine { color: #fed766; }
   .hand { min-height: 88px; overflow-x: auto; scrollbar-width: none; }
   .hand::-webkit-scrollbar { display: none; }
   .handRow { display: flex; width: max-content; margin: 0 auto; padding: 10px 10px 4px; }
@@ -208,7 +244,8 @@
   }
   .pcard:first-child { margin-left: 0; }
   .pcard.red { color: #c62828; }
-  .pcard.sel { transform: translateY(-16px); box-shadow: 0 0 0 3px #f2c14e, 0 10px 16px rgba(0,0,0,.5); z-index: 5; }
+  .pcard.sel { transform: translateY(-18px); background: linear-gradient(160deg, #fffbeb, #fef3c7); box-shadow: 0 0 0 2px #f2c14e, 0 0 16px rgba(242,193,78,.55), 0 14px 22px rgba(0,0,0,.5); z-index: 5; }
+  @media (pointer: fine) { .pcard:not(:disabled):hover { transform: translateY(-8px); } .pcard.sel:hover { transform: translateY(-18px); } }
   .pcard .r { position: absolute; top: 4px; left: 6px; font-weight: 800; font-size: 15px; line-height: 1; }
   .pcard .s { position: absolute; top: 20px; left: 6px; font-size: 13px; line-height: 1; }
   /* Large suit in the CENTER of the card, like a real playing card. */
@@ -216,20 +253,25 @@
   /* Bottom-right corner index, upside down like a real card. */
   .pcard .br { position: absolute; right: 5px; bottom: 3px; transform: rotate(180deg); font-weight: 800; font-size: 11px; line-height: 1.05; text-align: center; }
   .pcard .br span { display: block; }
-  .claim-badge { position: absolute; left: -16px; top: -13px; z-index: 4; background: #0b3523; color: #ffe9a8; border: 2px solid #f2c14e; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 12.5px; box-shadow: 0 3px 8px rgba(0,0,0,.45); white-space: nowrap; }
+  .claim-badge { display: inline-block; background: linear-gradient(90deg, #f2c14e, #f5b93f, #e5ad35); color: #231a02; border: 1px solid #f7d774; border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 13px; box-shadow: 0 6px 16px rgba(242,193,78,.3); white-space: nowrap; }
   .pcard:disabled { cursor: default; }
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions .btn { flex: 1; }
-  .btn.ember { background: #e07840; color: #fff; box-shadow: 0 3px 0 #8a3c14, 0 6px 14px rgba(0,0,0,.35); }
-  .decl { margin-top: 2px; }
-  .selInfo { text-align: center; font-size: 13.5px; color: #cfe8d4; min-height: 19px; }
+  .btn.ember { background: linear-gradient(180deg, #f0854c, #dd5f1c); color: #fff; box-shadow: 0 3px 0 #8a3c14, 0 8px 18px rgba(0,0,0,.4); }
+  .decl {
+    margin-top: 2px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 9px 10px 8px;
+  }
+  .selInfo { display: flex; align-items: center; gap: 7px; text-align: left; font-size: 13px; color: #cbd5e1; min-height: 28px; }
   .selInfo b { color: #f2c14e; }
+  .selInfo .isay { color: #94a3b8; font-size: 10.5px; letter-spacing: 1.2px; font-weight: 800; }
+  .selInfo .ontop { font-size: 10.5px; background: rgba(242,193,78,.16); color: #fed766; border: 1px solid rgba(242,193,78,.4); padding: 1px 7px; border-radius: 999px; font-weight: 700; }
   .rankGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 7px; }
   .rankChip {
-    padding: 7px 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #dcefe2;
-    border: 1.5px solid rgba(255,255,255,.28); font-weight: 800; font-size: 15px;
+    padding: 7px 0; border-radius: 9px; background: rgba(255,255,255,.05); color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,.1); font-weight: 700; font-size: 15px;
   }
-  .rankChip.on { background: #f2c14e; color: #231a02; border-color: #ffe9a8; }
+  .rankChip.on { background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; border-color: #f7d774; box-shadow: 0 3px 8px rgba(242,193,78,.35); }
   .rankChip:disabled { opacity: .35; cursor: not-allowed; }
   /* ---------- claim builder (exact cards: rank + suit) ---------- */
   .claimRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
@@ -246,30 +288,35 @@
   .claimSlot .tap { position: absolute; bottom: 2px; left: 0; right: 0; font-size: 8.5px; font-weight: 700; color: #8a7a2a; text-align: center; }
   .suitGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
   .suitChip {
-    padding: 6px 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #f4f1e6;
-    border: 1.5px solid rgba(255,255,255,.28); font-weight: 800; font-size: 19px; line-height: 1;
+    padding: 6px 0; border-radius: 9px; background: rgba(255,255,255,.05); color: #eef2f5;
+    border: 1px solid rgba(255,255,255,.1); font-weight: 800; font-size: 19px; line-height: 1;
   }
-  .suitChip.red { color: #ff8a80; }
-  .suitChip.on { background: #f2c14e; color: #231a02; border-color: #ffe9a8; }
-  .suitChip.on.red { color: #c62828; }
-  .claimHint { text-align: center; font-size: 12.5px; opacity: .85; margin-top: 7px; line-height: 1.45; }
+  .suitChip.red { color: #fb7185; }
+  .suitChip.on { background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; border-color: #f7d774; box-shadow: 0 3px 8px rgba(242,193,78,.35); }
+  .suitChip.on.red { color: #b91c1c; }
+  .claimHint { text-align: center; font-size: 11.5px; font-style: italic; color: #94a3b8; margin-top: 7px; line-height: 1.45; }
   .decl.picking { outline: 2px solid rgba(242,193,78,.75); outline-offset: 4px; border-radius: 14px; }
   #myHand.picking .pcard { box-shadow: 0 0 0 2px rgba(242,193,78,.55), 0 3px 8px rgba(0,0,0,.35); }
   .bigfx {
     position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
-    font-size: 56px; font-weight: 900; letter-spacing: 1px; pointer-events: none;
-    text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 10px 34px rgba(0,0,0,.5);
-    animation: bigfx-pop .45s cubic-bezier(.2,1.6,.4,1);
+    pointer-events: none; padding: 12px;
   }
-  .bigfx.true { color: #7dff8a; }
-  .bigfx.busted { color: #ff7a6b; }
+  .bigfx-box {
+    background: rgba(2,10,8,.86); border: 1px solid rgba(255,255,255,.14); border-radius: 18px;
+    padding: 16px 22px; text-align: center; box-shadow: 0 18px 44px rgba(0,0,0,.6);
+    animation: bigfx-pop .45s cubic-bezier(.2,1.6,.4,1); max-width: 92%;
+  }
+  .bigfx-title { font-size: 42px; font-weight: 900; letter-spacing: 1px; line-height: 1.05; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .bigfx.true .bigfx-title { color: #7dff8a; }
+  .bigfx.busted .bigfx-title { color: #ff7a6b; }
+  .bigfx-sub { font-size: 13px; color: #e2e8f0; margin-top: 5px; line-height: 1.4; }
   @keyframes bigfx-pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .actionHint { text-align: center; font-size: 12.5px; color: #cfe8d4; opacity: .92; margin-top: 7px; line-height: 1.45; min-height: 17px; }
+  .actionHint { text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 7px; line-height: 1.45; min-height: 17px; }
   .actionHint b { color: #ffe9a8; }
   /* ---------- voice bar + chat ---------- */
   .voicebar {
     max-width: 640px; margin: 8px auto 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px 10px;
+    background: #141b17; border: 1px solid rgba(16,185,129,.18); border-radius: 12px; padding: 7px 10px;
   }
   @media (min-width: 900px) { .voicebar { max-width: 1080px; } }
   .voicebar .vstat { font-size: 12.5px; opacity: .9; margin-right: auto; line-height: 1.4; }
@@ -282,7 +329,7 @@
   .vbtn.warn { background: #8a3c14; border-color: #e07840; }
   .chatPanel {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    background: #0b3523; border-top: 2px solid rgba(242,193,78,.55);
+    background: #12171b; border-top: 2px solid rgba(242,193,78,.55);
     box-shadow: 0 -12px 34px rgba(0,0,0,.55);
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; max-height: 62vh;
@@ -317,12 +364,12 @@
     position: fixed; inset: 0; z-index: 50; background: rgba(2,12,8,.78); display: flex; align-items: flex-end; justify-content: center;
   }
   .modal .sheet {
-    background: #0e3520; width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto;
+    background: #14191e; width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto;
     border-radius: 22px 22px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
-    border-top: 2px solid rgba(242,193,78,.4);
+    border-top: 2px solid rgba(242,193,78,.5);
   }
-  .modal .sheet h2 { margin: 0 0 10px; font-size: 22px; }
-  .modal .sheet h3 { margin: 18px 0 6px; font-size: 16px; color: #ffe9a8; }
+  .modal .sheet h2 { margin: 0 0 10px; font-size: 22px; font-family: "Playfair Display", Georgia, serif; color: #fed766; }
+  .modal .sheet h3 { margin: 18px 0 6px; font-size: 16px; color: #fed766; }
   .modal .sheet p, .modal .sheet li { font-size: 14.5px; line-height: 1.55; opacity: .94; }
   .modal .sheet ul { padding-left: 20px; margin: 6px 0; }
   .winner-crown { font-size: 54px; text-align: center; }
@@ -347,15 +394,20 @@
   }
   .opp .bubble { top: calc(100% + 3px); }
   .bubble.mine { top: -16px; }
-  .opp .bubble.show, .bubble.mine.show { opacity: 1; transform: translateX(-50%) scale(1); }
-  .rxnWrap { position: absolute; top: 0; right: 0; margin: 0; z-index: 5; }
-  #rxnToggle { width: 36px; height: 36px; border-radius: 50%; padding: 0; font-size: 17px; line-height: 1; }
+  .opp .bubble.show, .bubble.mine.show { opacity: 1; transform: translateX(-50%) scale(1); animation: bubble-bounce 1.6s ease-in-out infinite; }
+  @keyframes bubble-bounce { 0%,100% { transform: translateX(-50%) translateY(0) scale(1); } 50% { transform: translateX(-50%) translateY(-3px) scale(1); } }
+  .rxnWrap { position: absolute; top: -14px; right: 12px; margin: 0; z-index: 5; }
+  #rxnToggle {
+    width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 16px; line-height: 1;
+    background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; border: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,.45);
+  }
   .pile-sub { text-align: center; font-size: 11px; opacity: .75; margin-top: 2px; }
   /* Reactions open as a solid bottom sheet over everything — never as a
      see-through layer mixed into the table. */
   .rxnPanel {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    background: #0b3523; border-top: 2px solid rgba(242,193,78,.55);
+    background: #12171b; border-top: 2px solid rgba(242,193,78,.55);
     box-shadow: 0 -12px 34px rgba(0,0,0,.55);
     padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
     display: flex; flex-wrap: wrap; gap: 7px; max-height: 54vh; overflow-y: auto;
@@ -385,15 +437,15 @@
   @media (min-width: 900px) {
     .screen { max-width: 700px; padding-top: 28px; }
     #gameScreen { max-width: 1080px; padding: 0 18px 6px; }
-    .felt { min-height: 348px; margin-top: 12px; border-radius: 26px; }
+    .felt { min-height: 348px; margin-top: 12px; border-radius: 40px; }
     .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 356px; }
-    .opp { width: 122px; padding: 12px 8px 10px; border-radius: 16px; }
-    .opp .avatar { width: 52px; height: 52px; font-size: 21px; }
-    .opp .nm { font-size: 14px; }
-    .center-area { padding-top: 106px; }
+    .opp { width: auto; max-width: 300px; padding: 6px 14px 6px 6px; }
+    .opp .avatar { width: 40px; height: 40px; font-size: 17px; }
+    .opp .nm { font-size: 13.5px; }
+    .center-area { padding-top: 96px; }
     .felt.oc3 .center-area, .felt.oc4 .center-area, .felt.oc5 .center-area { padding-left: 140px; padding-right: 140px; }
-    .pile-wrap { width: 104px; height: 118px; }
-    .pile-empty { width: 104px; height: 118px; font-size: 13px; }
+    .pile-wrap { width: 88px; height: 118px; }
+    .pile-empty { width: 88px; height: 118px; font-size: 13px; }
     .mybar { position: static; background: none; padding: 8px 18px 16px; }
     .mybar-inner { max-width: 1080px; }
     .turn-banner { font-size: 17px; }
@@ -430,22 +482,23 @@
     .actions .btn { padding-top: 11px; padding-bottom: 11px; }
     /* Extra squeeze so a 730px-tall window fits everything with no scroll,
        even with the claim builder open. */
-    .felt { min-height: 246px; margin-top: 8px; }
-    .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 254px; }
-    .center-area { padding-top: 84px; }
-    .felt.oc2 .center-area { padding-top: 76px; }
-    .pile-wrap { width: 92px; height: 88px; }
-    .pile-empty { width: 92px; height: 88px; }
-    .eventline { margin-top: 6px; padding: 5px 12px; min-height: 30px; font-size: 12.5px; line-height: 1.35; }
-    .declare { font-size: 15px; }
-    .claimSlot { width: 42px; height: 50px; }
+    .felt { min-height: 198px; margin-top: 8px; }
+    .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 206px; }
+    .center-area { padding-top: 72px; }
+    .felt.oc2 .center-area { padding-top: 62px; }
+    .pile-wrap { width: 76px; height: 96px; }
+    .pile-empty { width: 76px; height: 96px; }
+    .eventbar { margin-top: 6px; padding: 5px 12px; }
+    .eventline { font-size: 12.5px; line-height: 1.35; }
+    .declare { font-size: 12px; }
+    .claimSlot { width: 42px; height: 46px; }
     .claimSlot .big { font-size: 20px; }
     .suitChip { padding: 3px 0; }
     .rankChip { padding: 4px 0; }
     .selInfo { min-height: 0; }
     .turn-banner { margin-bottom: 5px; }
     .mybar { padding-top: 4px; }
-    .hand { min-height: 94px; }
+    .hand { min-height: 88px; }
     .handRow { padding-top: 6px; }
     .pcard { width: 64px; height: 84px; }
     .actions .btn { padding-top: 8px; padding-bottom: 8px; }
@@ -461,11 +514,11 @@
   @media (min-width: 900px) and (max-height: 700px) {
     .felt { min-height: 252px; }
     .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 260px; }
-    .center-area { padding-top: 78px; }
-    .pile-wrap { width: 88px; height: 100px; }
-    .pile-empty { width: 88px; height: 100px; }
-    .opp { width: 106px; }
-    .opp .avatar { width: 44px; height: 44px; font-size: 18px; }
+    .center-area { padding-top: 72px; }
+    .pile-wrap { width: 78px; height: 102px; }
+    .pile-empty { width: 78px; height: 102px; }
+    .opp { width: auto; }
+    .opp .avatar { width: 38px; height: 38px; font-size: 16px; }
     .hand { min-height: 102px; }
     .pcard { width: 62px; height: 88px; }
     .pcard .big { font-size: 29px; }
@@ -480,24 +533,25 @@
     .iconbtn { width: 32px; height: 32px; font-size: 15px; }
     #voiceBar { margin-right: 47%; }
     #gameScreen { max-width: none; margin: 0; margin-right: 46%; padding: 0 8px 8px; }
-    .felt { margin-top: 6px; min-height: 0; padding: 8px 8px 10px; border-radius: 16px; }
+    .felt { margin-top: 6px; min-height: 0; padding: 8px 8px 10px; border-radius: 18px; border-width: 5px; }
     .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 0; }
-    .center-area { padding-top: 78px; }
-    .felt.oc1 .center-area { padding-top: 78px; }
-    .felt.oc2 .center-area { padding-top: 54px; }
-    .opp { width: 78px; padding: 5px 4px 4px; border-radius: 11px; }
-    .opp .avatar { width: 30px; height: 30px; font-size: 12px; margin-bottom: 2px; }
+    .center-area { padding-top: 66px; }
+    .felt.oc1 .center-area { padding-top: 66px; }
+    .felt.oc2 .center-area { padding-top: 46px; }
+    .opp { width: auto; max-width: 48%; padding: 4px 9px 4px 4px; }
+    .opp .avatar { width: 30px; height: 30px; font-size: 12px; }
     .opp .nm { font-size: 11px; }
     .opp .ct { font-size: 10px; }
-    .opp .thinking { min-height: 0; font-size: 9px; }
-    .pile-wrap, .pile-empty { width: 72px; height: 74px; }
-    .claim-badge { font-size: 11px; left: -8px; top: -10px; padding: 2px 8px; }
-    .declare { font-size: 14px; min-height: 19px; }
+    .opp .thinking { font-size: 9px; }
+    .pile-wrap, .pile-empty { width: 58px; height: 76px; }
+    .claim-badge { font-size: 11px; padding: 3px 9px; }
+    .declare { font-size: 12px; min-height: 17px; }
     .nextrank { font-size: 11.5px; }
-    .eventline { font-size: 12px; padding: 5px 9px; margin-top: 6px; min-height: 0; }
+    .eventbar { margin-top: 6px; padding: 5px 9px; }
+    .eventline { font-size: 12px; }
     .mybar {
       left: auto; width: 46%; top: 43px; bottom: 0; overflow-y: auto;
-      background: linear-gradient(180deg, rgba(5,26,17,.94), rgba(5,26,17,.985));
+      background: none;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     }
     .mybar-inner { max-width: none; }
@@ -642,7 +696,7 @@
 <!-- ================= GAME ================= -->
 <div id="gameWrap" class="hidden">
   <div class="topbar">
-    <span class="title">Bluff!</span>
+    <span class="title">Bluff<span class="bang">!</span></span>
     <span class="chip" id="roomChip"></span>
     <button class="iconbtn hidden" id="chatBtn" title="Room chat" style="position:relative">💬<span class="unreadDot" id="chatUnread"></span></button>
     <button class="iconbtn" id="soundBtnGame" title="Sound on/off">♪</button>
@@ -664,9 +718,9 @@
         <div class="bigfx hidden" id="bigFx"></div>
         <div id="pileArea"></div>
         <div class="declare" id="declareLine"></div>
-        <div class="eventline" id="eventLine"></div>
       </div>
     </div>
+    <div class="eventbar"><span class="evdot"></span><div class="eventline" id="eventLine"></div></div>
   </div>
   <div class="mybar">
     <div class="mybar-inner">
@@ -759,7 +813,7 @@
 <!-- ================= WINNER ================= -->
 <div id="winnerModal" class="modal hidden">
   <div class="sheet">
-    <div class="winner-crown">♛</div>
+    <div class="winner-crown">👑</div>
     <div class="winner-name" id="winnerName"></div>
     <div class="winner-sub" id="winnerSub"></div>
     <button class="btn big" id="playAgainBtn">Play again</button>
@@ -1023,9 +1077,10 @@ function pileFx(cls){
   setTimeout(() => w.classList.remove(cls), 750);
 }
 let bigFxTimer = null;
-function bigFx(honest){
+function bigFx(honest, sub){
   const el = $('bigFx'); if (!el) return;
-  el.textContent = honest ? 'TRUE!' : 'BUSTED!';
+  el.innerHTML = '<div class="bigfx-box"><div class="bigfx-title">' + (honest ? 'TRUE!' : 'BUSTED!') + '</div>' +
+    (sub ? '<div class="bigfx-sub">' + sub + '</div>' : '') + '</div>';
   el.className = 'bigfx ' + (honest ? 'true' : 'busted');
   clearTimeout(bigFxTimer);
   bigFxTimer = setTimeout(() => el.classList.add('hidden'), 1600);
@@ -1074,7 +1129,9 @@ function soundCue(v){
   if (sig === lastEventSig) return;
   lastEventSig = sig;
   const me = myIdx();
-  if (last.type === 'challenge') { sfx.check(); setTimeout(() => (last.honest === (last.by !== me) ? sfx.good() : sfx.bad()), 200); pileFx(last.honest ? 'glow' : 'shake'); bigFx(last.honest); botBanter(last, v); }
+  if (last.type === 'challenge') { sfx.check(); setTimeout(() => (last.honest === (last.by !== me) ? sfx.good() : sfx.bad()), 200); pileFx(last.honest ? 'glow' : 'shake'); bigFx(last.honest, last.honest
+      ? esc(v.players[last.against].name) + ' told the truth! ' + esc(v.players[last.by].name) + ' takes all the cards in the pile.'
+      : esc(v.players[last.against].name) + ' lied! He takes all the cards in the pile.'); botBanter(last, v); }
   else if (last.type === 'four-burn' || last.type === 'burn') { sfx.burn(); pileFx('burnflash'); }
   else if (last.type === 'win') { v.winner === me ? sfx.win() : sfx.lose(); winBurst(); botBanter(last, v); }
   else if (last.type === 'play' && last.by !== me) {
@@ -1150,9 +1207,9 @@ function paintClaimPanel(v, over){
   // active, then tap a rank and/or a suit to set the exact claimed card.
   const forced = forcedRankOf(v);
   const selText = selCards.length
-    ? 'You picked: <b>' + selCards.map(c => RANKS[parseCard(c).rank] + glyph(c)).join(' ') + '</b>'
+    ? '<span class="isay">I SAY:</span> ' + claimMinis(claimSel) + (over ? ' <span class="ontop">on top</span>' : '')
     : (over ? 'Pick cards from your hand to play on top.' : '');
-  $('selInfo').innerHTML = (over && selCards.length ? '<b>Playing on top:</b> ' : '') + selText;
+  $('selInfo').innerHTML = selText;
   $('claimRow').innerHTML = claimSel.map((c, i) => {
     const p = parseCard(c);
     return '<button class="claimSlot' + (i === activeSlot ? ' active' : '') + '" data-slot="' + i + '">' +
@@ -1196,9 +1253,9 @@ function renderGame(v){
       '<span class="dot' + (p.connected ? '' : ' off') + '"></span>' +
       '<div class="avatar" style="background:' + AVATAR_COLORS[p.idx % AVATAR_COLORS.length] + '">' + avatarFace(p) + '</div>' +
       '<div class="bubble"></div>' +
-      '<div class="nm">' + esc(p.name) + '</div>' +
+      '<div class="pinfo"><div class="nm">' + esc(p.name) + (p.isBot ? ' <span class="ptag">Bot</span>' : '') + '</div>' +
       '<div class="ct">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.isBot ? ' · ' + esc(p.difficulty) : '') + '</div>' +
-      '<div class="thinking">' + (active ? (v.phase === 'decide' ? 'burn or add…' : 'playing…') : responding ? 'deciding…' : '') + '</div></div>');
+      '<div class="thinking">' + (active ? (v.phase === 'decide' ? 'burn or add…' : 'playing…') : responding ? 'deciding…' : '') + '</div></div></div>');
   }
   $('opponents').innerHTML = oppHtml.join('');
   $('opponents').className = 'opponents n' + oppHtml.length;
@@ -1212,14 +1269,13 @@ function renderGame(v){
     if (v.lastPlay) {
       const lp0 = v.lastPlay;
       const uniform = lp0.rank !== null && lp0.rank !== undefined;
-      badge = '<span class="claim-badge">Says: ' + (uniform ? RANKS[lp0.rank] + (lp0.claim && lp0.claim[0] ? glyph(lp0.claim[0]) : '') : 'mixed') + ' ×' + lp0.count + '</span>';
+      badge = '<div class="claim-badge-row"><span class="claim-badge">📢 Says: ' + (uniform ? RANKS[lp0.rank] + (lp0.claim && lp0.claim[0] ? glyph(lp0.claim[0]) : '') : 'mixed') + ' ×' + lp0.count + '</span></div>';
     }
-    $('pileArea').innerHTML = '<div class="pile-wrap">' + badge +
-      '<div class="pile-card" style="transform:rotate(-5deg)"></div>' +
-      '<div class="pile-card" style="transform:rotate(2deg)"></div>' +
-      '<div class="pile-card" style="transform:rotate(-1deg)"></div>' +
-      '<span class="pile-count">' + v.pileSize + '</span></div>' +
-      (v.burnedCount ? '<div class="pile-sub">' + v.burnedCount + ' removed</div>' : '');
+    $('pileArea').innerHTML = '<div class="pile-wrap">' +
+      '<div class="pile-card" style="transform:rotate(-6deg) translateY(3px)"></div>' +
+      '<div class="pile-card" style="transform:rotate(4deg) translateY(1px)"></div>' +
+      '<div class="pile-card top"><span class="pile-emblem">🃏</span><span class="pile-logo">BLUFF!</span></div></div>' +
+      '<div class="pile-countrow"><span class="pile-count">' + v.pileSize + ' cards</span></div>' + badge;
   }
   // declaration line: the exact claimed cards, face-style minis with a gold frame
   if (v.lastPlay) {
@@ -1227,9 +1283,11 @@ function renderGame(v){
     $('declareLine').innerHTML = esc(v.players[lp.by].name) + ' says: ' +
       (lp.claim ? claimMinis(lp.claim) : '<span class="rank">' + lp.count + ' × ' + RANK_NAMES[lp.rank] + '</span>') +
       (lp.four ? ' <span class="rank">— four of a kind!</span>' : '') +
-      (v.pendingWin === lp.by ? ' — <span style="color:#ff9d7a">his last cards!</span>' : '');
+      (v.pendingWin === lp.by ? ' — <span style="color:#ff9d7a">his last cards!</span>' : '') +
+      (v.burnedCount ? ' <span class="burned">• ' + v.burnedCount + ' removed</span>' : '');
   } else {
-    $('declareLine').innerHTML = v.pileSize === 0 ? 'New round — <span class="rank">the pile is empty</span>' : '';
+    $('declareLine').innerHTML = v.pileSize === 0 ? 'New round — <span class="rank">the pile is empty</span>' +
+      (v.burnedCount ? ' <span class="burned">• ' + v.burnedCount + ' removed</span>' : '') : '';
   }
   // events: only the single latest event — the table stays clean and the
   // bottom bar never covers a second line
@@ -1298,10 +1356,10 @@ function renderGame(v){
       banner.className = 'turn-banner mine';
       banner.innerHTML = 'All players passed! <span class="gold">Remove the pile</span> or <span class="gold">add more cards</span>?';
       const burn = document.createElement('button');
-      burn.className = 'btn ember'; burn.textContent = 'Remove pile (' + v.pileSize + ')';
+      burn.className = 'btn ember'; burn.innerHTML = '<span class="blab">Remove pile (' + v.pileSize + ')</span><span class="bsub">Cards leave the game</span>';
       burn.addEventListener('click', () => doDecide('burn'));
       const add = document.createElement('button');
-      add.className = 'btn'; add.textContent = 'Add more cards';
+      add.className = 'btn'; add.innerHTML = '<span class="blab">Add more cards</span><span class="bsub">Play more on top</span>';
       add.addEventListener('click', () => doDecide('add'));
       bar.appendChild(burn); bar.appendChild(add);
     } else {
@@ -1317,10 +1375,10 @@ function renderGame(v){
           ? esc(v.players[lp.by].name) + ' says: <b>four of a kind!</b>'
           : esc(v.players[lp.by].name) + ' says: ' + (lp.claim ? claimMinis(lp.claim) : '');
       const chk = document.createElement('button');
-      chk.className = 'btn danger'; chk.textContent = 'Check';
+      chk.className = 'btn danger'; chk.innerHTML = '<span class="blab">Check</span><span class="bsub">' + esc(v.players[lp.by].name) + ' shows cards</span>';
       chk.addEventListener('click', () => doRespond('check'));
       const pas = document.createElement('button');
-      pas.className = 'btn secondary'; pas.textContent = 'Pass';
+      pas.className = 'btn secondary'; pas.innerHTML = '<span class="blab">Pass</span><span class="bsub">Skip turn</span>';
       pas.addEventListener('click', () => doRespond('pass'));
       bar.appendChild(chk); bar.appendChild(pas);
       if (canOver) {
@@ -1331,10 +1389,10 @@ function renderGame(v){
         const ob = document.createElement('button');
         ob.className = 'btn';
         if (selCards.length) {
-          ob.textContent = 'Play ' + selCards.length + ' over as ' + claimText();
+          ob.innerHTML = '<span class="blab">Play ' + selCards.length + ' over as ' + claimText() + '</span><span class="bsub">Add to pile</span>';
           ob.addEventListener('click', doOverPlay);
         } else {
-          ob.textContent = 'Play cards on top';
+          ob.innerHTML = '<span class="blab">Play cards on top</span><span class="bsub">Add to pile</span>';
           ob.addEventListener('click', () => {
             overMode = true;
             toast('Pick 1–4 cards from your hand, then say what they are.');
