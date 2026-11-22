@@ -2,7 +2,7 @@
 """Browser tests: (1) full bot game with declarations + burn/add decisions,
 (2) 4-player table layout at 320/360/390/430 px + long names,
 (3) online room with TWO independent browser sessions (create, join by
-code/link, lobby sync, min-3 rule, start, privacy, state sync)."""
+code/link, lobby sync, min-2 rule, start, privacy, state sync)."""
 import subprocess, sys, time, os, signal, re
 from playwright.sync_api import sync_playwright
 
@@ -55,7 +55,7 @@ def human_act(page):
         my_cards = page.locator(".pcard").count()
         label = "Burn pile" if my_cards <= 6 else "Add more cards"
         page.locator("#actionBar .btn", has_text=label).first.click()
-    elif "Your call" in banner or "CHECK it" in banner:
+    elif "Your call" in banner or "CHECK" in banner:
         page.locator("#actionBar .btn", has_text="PASS").first.click()
 
 try:
@@ -72,7 +72,7 @@ try:
         page.click("#howBtn")
         page.wait_for_selector("#howModal:not(.hidden)")
         how = page.inner_text("#howModal")
-        check("declare" in how.lower() and "Burn the pile" in how, "How to Play explains declarations and burn/add")
+        check("claim" in how.lower() and "Burn the pile" in how, "How to Play explains claims and burn/add")
         page.click("#closeHowBtn")
         page.fill("#nameInput", "Tester")
         check(page.locator("#avatarPick button").count() == 10, "avatar picker shows 10 avatars")
@@ -104,7 +104,7 @@ try:
             if page.locator("#declPanel:not(.hidden)").count():
                 saw_declare_panel = True
             banner = page.inner_text("#turnBanner")
-            if "Everyone passed!" in banner:
+            if "Everyone passed!" in banner or "to burn the pile or add more" in banner:
                 saw_decision = True
             human_act(page)
             page.wait_for_timeout(130)
@@ -114,7 +114,8 @@ try:
             page.click("#playAgainBtn")
             page.wait_for_selector(".pcard")
             for step in range(1600):
-                if "Everyone passed!" in page.inner_text("#turnBanner"):
+                hunt_banner = page.inner_text("#turnBanner")
+                if "Everyone passed!" in hunt_banner or "to burn the pile or add more" in hunt_banner:
                     saw_decision = True
                     break
                 if page.locator("#winnerModal:not(.hidden)").count():
@@ -193,7 +194,7 @@ try:
         code = A.inner_text("#lobbyCode").strip()
         check(re.fullmatch(r"[A-Z2-9]{5}", code) is not None, "host created a room, code " + code)
         status1 = A.inner_text("#lobbyStatus")
-        check("Waiting for players" in status1, "lobby shows the waiting message with 1 player")
+        check("Waiting for" in status1, "lobby shows the waiting message with 1 player")
         check(not A.locator("#startGameBtn").is_enabled(), "start disabled with 1 player")
 
         B.goto(f"http://127.0.0.1:{PORT}/?room={code}", wait_until="networkidle")
@@ -207,8 +208,8 @@ try:
         faces_b = B.eval_on_selector_all("#lobbyPlayers .prow .avatar .face", "els => els.map(e => e.textContent)")
         check("🦸" in faces_b, "guest sees the host's chosen avatar in the lobby")
         status2 = A.inner_text("#lobbyStatus")
-        check("at least one more player" in status2, "lobby shows 'waiting for at least one more player' with 2 players")
-        check(not A.locator("#startGameBtn").is_enabled(), "start still disabled with 2 players (minimum is 3)")
+        check("can start the game now" in status2, "lobby says the host can start with 2 players")
+        check(A.locator("#startGameBtn").is_enabled(), "start enabled with 2 players (minimum is 2)")
 
         A.click("#addBotBtn")
         A.wait_for_function("document.querySelectorAll('#lobbyPlayers .prow').length === 3")

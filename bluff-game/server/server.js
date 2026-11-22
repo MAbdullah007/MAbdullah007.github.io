@@ -11,6 +11,16 @@
  *   Response turns auto-pass after 30s and play turns auto-play a simple
  *   legal move after 90s, so one dropped phone never freezes the table.
  *   If a player leaves for good mid-game, their seat becomes a bot.
+ * - Rooms start with 2-6 seats (two humans can play alone; bots optional).
+ * - Room text chat is relayed here (plain text, sanitised, rate-limited).
+ * - Voice chat is peer-to-peer WebRTC: this server only relays the
+ *   signalling messages (offers/answers/ICE) between seats in a room and
+ *   tracks who is in the voice channel. Audio never touches the server.
+ * - SAVE/RESUME: rooms (seats, tokens and full game state) are snapshotted
+ *   to a JSON file on every change and restored on boot, so a server
+ *   process restart does not lose in-progress games where the host's disk
+ *   persists. (On free tiers with ephemeral disks this is best-effort;
+ *   the token rejoin above is the primary resume path.)
  */
 const http = require('http');
 const fs = require('fs');
@@ -77,6 +87,7 @@ function makeRoom(hostName, declarationMode, avatar) {
     code: newCode(), seats: [], state: null, started: false,
     declarationMode: declarationMode === 'sequence' ? 'sequence' : 'free',
     hostSeat: 0, lastActivity: Date.now(), botTimer: null, turnTimer: null,
+    voice: new Set(), // seat indices currently in the voice channel
   };
   room.seats.push(makeSeat(hostName, false, undefined, avatar));
   rooms.set(room.code, room);
@@ -87,9 +98,56 @@ function makeSeat(name, isBot, difficulty, avatar) {
     token: crypto.randomBytes(12).toString('hex'),
     name: cleanName(name), isBot: !!isBot, difficulty: difficulty || 'medium',
     avatar: isBot ? BOT_AVATARS[Math.floor(Math.random() * BOT_AVATARS.length)] : cleanAvatar(avatar),
-    lastReactionAt: 0,
+    lastReactionAt: 0, lastChatAt: 0,
     ws: null, connected: false, seenActions: new Set(), actionOrder: [],
   };
+}
+
+/* ---------------- save / resume snapshots ---------------- */
+const SNAPSHOT_FILE = path.join(__dirname, 'rooms-snapshot.json');
+let snapshotTimer = null;
+function scheduleSnapshot() {
+  if (snapshotTimer) return;
+  snapshotTimer = setTimeout(() => { snapshotTimer = null; saveSnapshot(); }, 400);
+}
+function saveSnapshot() {
+  try {
+    const data = [];
+    for (const room of rooms.values()) {
+      data.push({
+        id: room.id, code: room.code, declarationMode: room.declarationMode,
+        hostSeat: room.hostSeat, started: room.started, lastActivity: room.lastActivity,
+        seats: room.seats.map(s => ({ token: s.token, name: s.name, isBot: s.isBot, difficulty: s.difficulty, avatar: s.avatar })),
+        state: room.state,
+      });
+    }
+    fs.writeFileSync(SNAPSHOT_FILE, JSON.stringify(data));
+  } catch (e) { /* snapshot is best-effort; never crash the game over it */ }
+}
+function loadSnapshot() {
+  try {
+    const data = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, 'utf8'));
+    for (const r of data) {
+      if (!r || !r.code || !Array.isArray(r.seats) || !r.seats.length) continue;
+      const room = {
+        id: r.id || crypto.randomUUID(), code: r.code, seats: [], state: r.state || null,
+        started: !!r.started, declarationMode: r.declarationMode === 'sequence' ? 'sequence' : 'free',
+        hostSeat: r.hostSeat || 0, lastActivity: r.lastActivity || Date.now(),
+        botTimer: null, turnTimer: null, voice: new Set(),
+      };
+      room.seats = r.seats.map(s => {
+        const seat = makeSeat(s.name, s.isBot, s.difficulty, s.avatar);
+        seat.token = s.token; seat.avatar = s.avatar;
+        return seat;
+      });
+      if (room.state && room.state.pile) {
+        // JSON round-trip broke the object identity: re-link lastPlay.
+        room.state.lastPlay = room.state.pile.length ? room.state.pile[room.state.pile.length - 1] : null;
+      }
+      rooms.set(room.code, room);
+    }
+    if (rooms.size) console.log('Restored ' + rooms.size + ' room(s) from snapshot.');
+  } catch (e) { /* no snapshot yet — fresh start */ }
 }
 function seatIdx(room, seat) { return room.seats.indexOf(seat); }
 function send(seat, obj) {
@@ -104,8 +162,9 @@ function lobbyPayload(room, forSeat) {
     players: room.seats.map((s, i) => ({ name: s.name, avatar: s.avatar, isBot: s.isBot, difficulty: s.difficulty, connected: s.connected || s.isBot, isHost: i === room.hostSeat })),
   };
 }
-function broadcastLobby(room) { for (const s of room.seats) if (!s.isBot) send(s, lobbyPayload(room, s)); }
+function broadcastLobby(room) { scheduleSnapshot(); for (const s of room.seats) if (!s.isBot) send(s, lobbyPayload(room, s)); }
 function broadcastViews(room) {
+  scheduleSnapshot();
   if (!room.state) return;
   syncSeatFlags(room);
   for (const s of room.seats) {
@@ -125,6 +184,11 @@ function syncSeatFlags(room) {
   });
 }
 function anyHumanConnected(room) { return room.seats.some(s => !s.isBot && s.connected); }
+function voiceLeave(room, idx) {
+  if (!room.voice || !room.voice.has(idx)) return;
+  room.voice.delete(idx);
+  for (const s of room.seats) if (!s.isBot) send(s, { type: 'voice', idx, action: 'leave' });
+}
 
 /* ---------------- game flow ---------------- */
 function startGame(room) {
@@ -165,9 +229,12 @@ function botAct(room, idx) {
   try {
     if (s.phase === 'play' && s.turn === idx) {
       const bp = E.botPlay(E.publicView(s, idx), idx);
-      E.applyPlay(s, idx, bp.cards, bp.rank);
+      E.applyPlay(s, idx, bp.cards, bp.claim);
     } else if (s.phase === 'respond' && E.currentResponder(s) === idx) {
-      E.applyRespond(s, idx, E.botRespond(E.publicView(s, idx), idx));
+      const v = E.publicView(s, idx);
+      const over = E.botOverPlay(v, idx);
+      if (over) E.applyOverPlay(s, idx, over.cards, over.claim);
+      else E.applyRespond(s, idx, E.botRespond(v, idx));
     } else if (s.phase === 'decide' && s.decisionFor === idx) {
       E.applyDecision(s, idx, E.botDecide(E.publicView(s, idx), idx));
     } else return;
@@ -190,7 +257,7 @@ function autoAct(room, idx) {
       const v = E.publicView(s, idx);
       const saved = v.players[idx].difficulty; v.players[idx].difficulty = 'easy';
       const bp = E.botPlay(v, idx); v.players[idx].difficulty = saved;
-      E.applyPlay(s, idx, bp.cards, bp.rank);
+      E.applyPlay(s, idx, bp.cards, bp.claim);
     } else return;
   } catch (e) { console.error('auto-act error', e); return; }
   if (seat) send(seat, { type: 'error', message: 'You were away, so the game moved for you.' });
@@ -294,7 +361,7 @@ wss.on('connection', (ws) => {
           if (!room || !seat) return;
           if (seatIdx(room, seat) !== room.hostSeat) return sendError(seat, 'Only the host can start the game.');
           if (room.started) return sendError(seat, 'The game has already started.');
-          if (room.seats.length < 3) return sendError(seat, 'Need at least 3 players to start. Invite more friends or add bots to fill seats.');
+          if (room.seats.length < 2) return sendError(seat, 'Need at least 2 players to start. Invite a friend or add a bot.');
           startGame(room);
           break;
         }
@@ -302,11 +369,63 @@ wss.on('connection', (ws) => {
           if (!room || !seat || !room.state) return;
           if (dedupe(seat, m.actionId)) return; // duplicate request: ignore silently
           const idx = seatIdx(room, seat);
-          const declaredRank = Number.isInteger(m.declaredRank) ? m.declaredRank : -1;
-          try { E.applyPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], declaredRank); }
+          // Exact-card claim (array of card ids) preferred; a bare rank
+          // number is still accepted and expanded by the engine.
+          const claimArg = Array.isArray(m.claim) ? m.claim.slice(0, 4)
+            : (Number.isInteger(m.declaredRank) ? m.declaredRank : -1);
+          try { E.applyPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg); }
           catch (e) { return sendError(seat, friendlyErr(e)); }
           room.lastActivity = Date.now();
           broadcastViews(room); schedule(room);
+          break;
+        }
+        case 'overPlay': {
+          // Responder plays their own cards onto the pile (see engine).
+          if (!room || !seat || !room.state) return;
+          if (dedupe(seat, m.actionId)) return;
+          const idx = seatIdx(room, seat);
+          const claimArg = Array.isArray(m.claim) ? m.claim.slice(0, 4)
+            : (Number.isInteger(m.declaredRank) ? m.declaredRank : -1);
+          try { E.applyOverPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg); }
+          catch (e) { return sendError(seat, friendlyErr(e)); }
+          room.lastActivity = Date.now();
+          broadcastViews(room); schedule(room);
+          break;
+        }
+        case 'chat': {
+          // Room text chat: plain text only, sanitised, length-capped and
+          // rate-limited. Relayed to every human seat including the sender
+          // (the echo is the client's render signal).
+          if (!room || !seat) return;
+          const now = Date.now();
+          if (now - seat.lastChatAt < 600) return;
+          const text = String(m.text || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+          if (!text) return;
+          seat.lastChatAt = now;
+          const out = { type: 'chat', idx: seatIdx(room, seat), name: seat.name, text, at: now };
+          for (const s of room.seats) if (!s.isBot) send(s, out);
+          break;
+        }
+        case 'voice': {
+          // Voice-channel presence (the audio itself is peer-to-peer).
+          if (!room || !seat) return;
+          const idx = seatIdx(room, seat);
+          if (m.action === 'join') {
+            room.voice.add(idx);
+            send(seat, { type: 'voiceMembers', members: Array.from(room.voice) });
+            for (const s of room.seats) if (!s.isBot && s !== seat) send(s, { type: 'voice', idx, action: 'join' });
+          } else if (m.action === 'leave') {
+            voiceLeave(room, idx);
+          }
+          break;
+        }
+        case 'rtc': {
+          // WebRTC signalling relay: offer/answer/ICE go seat-to-seat,
+          // untouched. Only seats in the same room can signal each other.
+          if (!room || !seat) return;
+          const target = room.seats[m.to];
+          if (!target || target.isBot || target === seat) return;
+          send(target, { type: 'rtc', from: seatIdx(room, seat), data: m.data });
           break;
         }
         case 'decide': {
@@ -357,6 +476,7 @@ wss.on('connection', (ws) => {
       room = null; seat = null;
       if (!r || !s) return;
       const idx = seatIdx(r, s);
+      voiceLeave(r, idx);
       s.ws = null; s.connected = false;
       if (!r.started) {
         r.seats.splice(idx, 1);
@@ -373,6 +493,7 @@ wss.on('connection', (ws) => {
     ws._leaveRoom = leaveRoom;
     ws._detach = () => {
       if (!room || !seat) return;
+      voiceLeave(room, seatIdx(room, seat)); // peer audio drops with the socket; they can rejoin voice on reconnect
       seat.connected = false;
       if (seat.ws === ws) seat.ws = null;
       if (room.started) { broadcastViews(room); schedule(room); }
@@ -392,6 +513,8 @@ function friendlyErr(e) {
     DUPLICATE_CARD: 'Pick each card only once.',
     WRONG_PHASE: 'That move is not possible right now.',
     BAD_DECLARATION: 'That declaration is not allowed right now.',
+    BAD_CLAIM: 'Claim one exact card (rank and suit) for each card you play — the same card cannot be claimed twice.',
+    FINAL_PLAY_PENDING: 'That was a final play — CHECK it or PASS; you cannot play over it.',
     NOT_YOUR_DECISION: 'It is not your decision to make.',
   };
   return map[e.code] || 'Move not allowed.';
@@ -405,6 +528,7 @@ setInterval(() => {
   }
 }, 60 * 1000);
 
+loadSnapshot();
 httpServer.listen(PORT, () => {
   console.log('Bluff! server listening on port ' + PORT + ' (HTTP client + WebSocket on the same port)');
 });

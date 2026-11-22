@@ -7,23 +7,34 @@
  *
  * RULESET (documented in README.md and the in-game How to Play):
  * - One standard 52-card deck, no jokers. 2-6 players. All cards are dealt.
- * - DECLARATIONS: the actual cards played and the declared rank are kept
- *   separate. A challenge always compares the ACTUAL cards against the
- *   DECLARED rank. Two modes, chosen per game (rules.declarationMode):
- *     - 'free' (default): any rank may be declared on any play. You may
- *       play two Kings and declare them as two Queens.
- *     - 'sequence': the first play of a round may declare any rank; each
- *       later play in the same round must declare the previous declared
+ * - The FIRST TURN of a new game is dealt to a RANDOM seat (the deal also
+ *   starts at a random seat). The room host has no first-move advantage.
+ * - CLAIMS (exact cards): the actual cards played and the CLAIM are kept
+ *   separate. A claim names one EXACT card (rank AND suit, e.g. 7♥) for
+ *   every card played — "I am playing the 7 of Hearts". A challenge
+ *   compares the ACTUAL cards against the CLAIMED cards as a set: the
+ *   right rank in the wrong suit is still a bluff. Two modes, chosen per
+ *   game (rules.declarationMode):
+ *     - 'free' (default): any cards may be claimed on any play. You may
+ *       play two Kings and claim they are the Q♥ and Q♦.
+ *     - 'sequence': the first play of a round may claim any rank; each
+ *       later play in the same round must claim only the previous claimed
  *       rank + 1 (wrapping K -> A). state.expectedRank holds the required
- *       rank, or null when any rank may be declared.
- * - On your turn you play 1-4 cards face down and declare a rank.
+ *       rank, or null when any rank may be claimed.
+ *   (applyPlay also accepts a bare rank number as shorthand and expands
+ *   it to exact cards of that rank — used by older callers and tests.)
+ * - On your turn you play 1-4 cards face down and claim what they are.
  * - CUSTOM OPENING RULE: the first play on an empty pile must contain at
  *   least TWO cards (2, 3 or 4) — unless the player holds only one card in
  *   total, in which case that single card may be played.
  * - After every play, each other player in turn order chooses CHECK
- *   (challenge) or PASS. The first CHECK resolves immediately:
- *     - play was honest (all cards match the declared rank): checker takes
- *       the whole pile.
+ *   (challenge), PASS, or — new — PLAY OVER: play 1-4 of their own cards
+ *   onto the pile with their own claim, burying the previous play (only
+ *   the latest play can ever be checked). Playing over is NOT allowed
+ *   against a final play (pendingWin): that play must be checked or
+ *   passed so the win can resolve. The first CHECK resolves immediately:
+ *     - play was honest (actual cards exactly match the claimed cards):
+ *       checker takes the whole pile.
  *     - play was a bluff (any card differs): the player who played takes
  *       the whole pile.
  *   The winner of a challenge leads the next round.
@@ -38,12 +49,14 @@
  *   The decision is repeatable: after an ADD, another all-pass returns the
  *   decision to the same player again. Every ADD moves at least one card
  *   from a hand to the pile, so the cycle cannot loop without progress.
- * - FOUR-OF-A-KIND: playing 4 cards declares four of a rank and triggers
- *   the same CHECK/PASS responses, with one extra outcome: if EVERYONE
- *   passes, the play is believed and the entire pile is BURNED
+ * - FOUR-OF-A-KIND: a play whose CLAIM is four cards of one rank (which,
+ *   claims being exact and distinct, means all four suits of that rank)
+ *   triggers the same CHECK/PASS responses, with one extra outcome: if
+ *   EVERYONE passes, the play is believed and the entire pile is BURNED
  *   automatically (the special reward — no decision needed); the
  *   four-player leads a new round. If someone CHECKs, normal challenge
- *   resolution applies (no burn).
+ *   resolution applies (no burn). A 4-card play claiming mixed ranks is
+ *   an ordinary play, not a four-of-a-kind.
  * - FINAL PLAY: a player who plays their last card(s) does NOT win until
  *   the play survives: all opponents PASS, or a CHECK fails (play honest).
  *   If a CHECK succeeds (bluff), they take the pile and the game continues.
@@ -74,6 +87,57 @@
     const deck = [];
     for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) deck.push(cardId(r, s));
     return deck;
+  }
+  const DECK_SET = new Set(createDeck());
+
+  /* A claim names one EXACT card (rank + suit) per card played. Callers
+   * may pass the claim array directly, or a bare rank number as shorthand
+   * (older callers/tests), which expands to exact cards of that rank,
+   * preferring the played cards themselves where they match. */
+  function normalizeClaim(cardIds, claimOrRank) {
+    if (Array.isArray(claimOrRank)) return claimOrRank.slice();
+    const rank = claimOrRank;
+    if (!Number.isInteger(rank) || rank < 0 || rank > 12)
+      throw err('BAD_DECLARATION', 'Declare cards from A to K');
+    const claim = [];
+    const used = new Set();
+    for (const c of cardIds) {
+      if (parseCard(c).rank === rank) { claim.push(c); used.add(c); } else claim.push(null);
+    }
+    for (let i = 0; i < claim.length; i++) {
+      if (claim[i]) continue;
+      for (let s = 0; s < 4; s++) {
+        const id = cardId(rank, s);
+        if (!used.has(id)) { used.add(id); claim[i] = id; break; }
+      }
+    }
+    return claim;
+  }
+  function validateClaim(claim, expectedLen) {
+    if (!Array.isArray(claim) || claim.length !== expectedLen)
+      throw err('BAD_CLAIM', 'Claim one exact card for each card you play');
+    if (new Set(claim).size !== claim.length)
+      throw err('BAD_CLAIM', 'The same exact card cannot be claimed twice');
+    for (const c of claim)
+      if (!DECK_SET.has(c)) throw err('BAD_CLAIM', 'Claimed card does not exist: ' + c);
+    return true;
+  }
+  function claimRank(claim) { // the claim's rank when all claimed cards share one, else null
+    if (!claim || !claim.length) return null;
+    const r = parseCard(claim[0]).rank;
+    return claim.every(c => parseCard(c).rank === r) ? r : null;
+  }
+  function sameCardSet(a, b) {
+    if (a.length !== b.length) return false;
+    const sa = a.slice().sort(), sb = b.slice().sort();
+    return sa.every((c, i) => c === sb[i]);
+  }
+  function validateClaimForMode(state, claim) {
+    if (state.rules && state.rules.declarationMode === 'sequence' &&
+        state.expectedRank !== null && state.expectedRank !== undefined &&
+        !claim.every(c => parseCard(c).rank === state.expectedRank))
+      throw err('BAD_DECLARATION', 'This round you must claim ' + RANKS[state.expectedRank]);
+    return claim;
   }
   // Deterministic RNG for tests; default RNG uses crypto where available.
   function mulberry32(seed) {
@@ -127,10 +191,10 @@
     return {
       players,
       rules: { declarationMode: opts.declarationMode === 'sequence' ? 'sequence' : 'free' },
-      pile: [],            // [{cards:[ids], by, rank (DECLARED), count, four}]
+      pile: [],            // [{cards:[ids], by, claim:[ids], rank (uniform claim rank or null), count, four}]
       burned: [],
       phase: 'play',       // play | respond | decide | over
-      turn: 0,
+      turn: Math.floor(rng() * players.length), // first turn: a random seat, never fixed to the host/seat 0
       expectedRank: null,  // sequence mode: rank the next play must declare (null = any)
       lastPlay: null,      // reference into pile (top play)
       respondQueue: [],    // player indices still to respond, in order
@@ -158,7 +222,7 @@
     return state.players[playerIdx].hand.length >= 2 ? 2 : 1;
   }
 
-  function validatePlay(state, playerIdx, cardIds, declaredRank) {
+  function validatePlay(state, playerIdx, cardIds, claimOrRank) {
     if (state.phase !== 'play') throw err('WRONG_PHASE', 'Not a play phase');
     if (state.turn !== playerIdx) throw err('NOT_YOUR_TURN', 'It is not your turn');
     if (!Array.isArray(cardIds) || cardIds.length < 1 || cardIds.length > 4)
@@ -169,41 +233,71 @@
     const min = minPlayCount(state, playerIdx);
     if (cardIds.length < min)
       throw err('OPENING_MIN_TWO', 'Opening play on an empty pile needs at least ' + min + ' cards');
-    if (!Number.isInteger(declaredRank) || declaredRank < 0 || declaredRank > 12)
-      throw err('BAD_DECLARATION', 'Declare a rank from A to K');
-    if (state.rules && state.rules.declarationMode === 'sequence' &&
-        state.expectedRank !== null && state.expectedRank !== undefined &&
-        declaredRank !== state.expectedRank)
-      throw err('BAD_DECLARATION', 'This round you must declare ' + RANKS[state.expectedRank]);
-    return true;
+    const claim = normalizeClaim(cardIds, claimOrRank);
+    validateClaim(claim, cardIds.length);
+    return validateClaimForMode(state, claim);
   }
 
-  function applyPlay(state, playerIdx, cardIds, declaredRank) {
-    validatePlay(state, playerIdx, cardIds, declaredRank);
-    const p = state.players[playerIdx];
-    p.hand = p.hand.filter(c => !cardIds.includes(c));
+  function makePlay(state, playerIdx, cardIds, claim) {
     const play = {
       cards: cardIds.slice(),
       by: playerIdx,
-      rank: declaredRank, // DECLARED rank — the actual cards stay in .cards
+      claim: claim.slice(), // CLAIMED exact cards — the actual cards stay in .cards
+      rank: claimRank(claim),
       count: cardIds.length,
-      four: cardIds.length === 4,
+      four: cardIds.length === 4 && claimRank(claim) !== null,
     };
     state.pile.push(play);
     state.lastPlay = play;
     state.moveNo++;
-    state.decisionFor = null;
     if (state.rules && state.rules.declarationMode === 'sequence')
-      state.expectedRank = (declaredRank + 1) % 13;
-    if (p.hand.length === 0) state.pendingWin = playerIdx;
+      state.expectedRank = (parseCard(claim[0]).rank + 1) % 13;
+    if (state.players[playerIdx].hand.length === 0) state.pendingWin = playerIdx;
     // Response phase: every other player, in turn order starting after the player.
     state.respondQueue = [];
     for (let k = 1; k < state.players.length; k++) {
-      const idx = (playerIdx + k) % state.players.length;
-      state.respondQueue.push(idx);
+      state.respondQueue.push((playerIdx + k) % state.players.length);
     }
     state.phase = 'respond';
-    logEvent(state, { type: 'play', by: playerIdx, count: play.count, rank: play.rank, four: play.four });
+    return play;
+  }
+
+  function applyPlay(state, playerIdx, cardIds, claimOrRank) {
+    const claim = validatePlay(state, playerIdx, cardIds, claimOrRank);
+    const p = state.players[playerIdx];
+    p.hand = p.hand.filter(c => !cardIds.includes(c));
+    state.decisionFor = null;
+    const play = makePlay(state, playerIdx, cardIds, claim);
+    logEvent(state, { type: 'play', by: playerIdx, count: play.count, rank: play.rank, claim: play.claim, four: play.four });
+    return play;
+  }
+
+  /* PLAY OVER: during the response phase the current responder may play
+   * their own cards onto the pile instead of passing or checking. The new
+   * play buries the previous one (only the latest play can be checked)
+   * and a fresh response cycle starts after the new player. Forbidden
+   * against a final play: a pending win must be resolved by check/pass. */
+  function validateOverPlay(state, playerIdx, cardIds, claimOrRank) {
+    if (state.phase !== 'respond') throw err('WRONG_PHASE', 'Playing over is only possible right after a play');
+    if (currentResponder(state) !== playerIdx) throw err('NOT_YOUR_RESPONSE', 'Wait for your response turn');
+    if (state.pendingWin !== null && state.pendingWin !== undefined)
+      throw err('FINAL_PLAY_PENDING', 'That was a final play — you must CHECK it or PASS; you cannot play over it');
+    if (!Array.isArray(cardIds) || cardIds.length < 1 || cardIds.length > 4)
+      throw err('BAD_COUNT', 'Play 1 to 4 cards');
+    if (new Set(cardIds).size !== cardIds.length) throw err('DUPLICATE_CARD', 'Duplicate card in play');
+    const hand = state.players[playerIdx].hand;
+    for (const c of cardIds) if (!hand.includes(c)) throw err('CARD_NOT_IN_HAND', 'Card not in your hand: ' + c);
+    const claim = normalizeClaim(cardIds, claimOrRank);
+    validateClaim(claim, cardIds.length);
+    return validateClaimForMode(state, claim);
+  }
+
+  function applyOverPlay(state, playerIdx, cardIds, claimOrRank) {
+    const claim = validateOverPlay(state, playerIdx, cardIds, claimOrRank);
+    const p = state.players[playerIdx];
+    p.hand = p.hand.filter(c => !cardIds.includes(c));
+    const play = makePlay(state, playerIdx, cardIds, claim);
+    logEvent(state, { type: 'play', by: playerIdx, count: play.count, rank: play.rank, claim: play.claim, four: play.four, over: true });
     return play;
   }
 
@@ -242,7 +336,12 @@
 
   function resolveChallenge(state, checkerIdx) {
     const play = state.lastPlay;
-    const honest = play.cards.every(c => parseCard(c).rank === play.rank);
+    // Honesty is judged on the ACTUAL cards against the CLAIMED exact
+    // cards (rank AND suit). Plays recorded before exact claims existed
+    // (rank only) fall back to the rank comparison.
+    const honest = play.claim
+      ? sameCardSet(play.cards, play.claim)
+      : play.cards.every(c => parseCard(c).rank === play.rank);
     const revealed = play.cards.slice();
     if (!state.revealedCards) state.revealedCards = [];
     for (const c of revealed) if (!state.revealedCards.includes(c)) state.revealedCards.push(c);
@@ -256,7 +355,7 @@
     }
     logEvent(state, {
       type: 'challenge', by: checkerIdx, against: play.by, honest,
-      revealed, rank: play.rank, count: play.count,
+      revealed, rank: play.rank, claim: play.claim ? play.claim.slice() : null, count: play.count,
     });
     state.respondQueue = [];
     // Final-play survival: honest final play wins even though checker took the pile.
@@ -369,12 +468,13 @@
       winner: state.winner,
       pendingWin: state.pendingWin,
       pileSize: pileSize(state),
-      pilePlays: state.pile.map(pl => ({ by: pl.by, count: pl.count, rank: pl.rank, four: pl.four })),
+      pilePlays: state.pile.map(pl => ({ by: pl.by, count: pl.count, rank: pl.rank, claim: pl.claim ? pl.claim.slice() : null, four: pl.four })),
       burnedCount: state.burned.length,
+      canOverPlay: state.phase === 'respond' && (state.pendingWin === null || state.pendingWin === undefined),
       responder: currentResponder(state),
       respondQueue: state.respondQueue.slice(),
       revealedCards: (state.revealedCards || []).slice(),
-      lastPlay: state.lastPlay ? { by: state.lastPlay.by, count: state.lastPlay.count, rank: state.lastPlay.rank, four: state.lastPlay.four } : null,
+      lastPlay: state.lastPlay ? { by: state.lastPlay.by, count: state.lastPlay.count, rank: state.lastPlay.rank, claim: state.lastPlay.claim ? state.lastPlay.claim.slice() : null, four: state.lastPlay.four } : null,
       minPlay: state.phase === 'play' ? minPlayCount(state, state.turn) : null,
       players: state.players.map(p => ({
         idx: p.idx, name: p.name, isBot: p.isBot, connected: p.connected, difficulty: p.difficulty,
@@ -401,6 +501,27 @@
     const counts = new Array(13).fill(0);
     for (const c of hand) counts[parseCard(c).rank]++;
     return counts;
+  }
+
+  /* Build an exact-card claim for a bot play of `cards` declared as
+   * `declaredRank`: cards that really are that rank are claimed as
+   * themselves; the rest are claimed as other suits of the declared rank
+   * (always distinct — a deck holds one of each exact card). */
+  function buildClaim(cards, declaredRank, rng) {
+    const claim = [];
+    const used = new Set();
+    for (const c of cards) {
+      if (parseCard(c).rank === declaredRank) { claim.push(c); used.add(c); } else claim.push(null);
+    }
+    const suits = shuffle([0, 1, 2, 3], rng || Math.random);
+    for (let i = 0; i < claim.length; i++) {
+      if (claim[i]) continue;
+      for (const s of suits) {
+        const id = cardId(declaredRank, s);
+        if (!used.has(id)) { used.add(id); claim[i] = id; break; }
+      }
+    }
+    return claim;
   }
 
   function botPlay(view, myIdx, rng) {
@@ -490,7 +611,23 @@
         declared = best;
       }
     }
-    return { cards, rank: declared };
+    return { cards, rank: declared, claim: buildClaim(cards, declared, rng) };
+  }
+
+  /* Bot choice to PLAY OVER the current play instead of passing/checking.
+   * Returns a botPlay result, or null to fall back to pass/check. Kept
+   * conservative (small piles only, modest rates) so piles still resolve
+   * through challenges and burn/add decisions. */
+  function botOverPlay(view, myIdx, rng) {
+    rng = rng || Math.random;
+    if (!view.canOverPlay || !view.lastPlay) return null;
+    if (view.pileSize > 14) return null;
+    const diff = view.players[myIdx].difficulty || 'medium';
+    const chance = diff === 'easy' ? 0.12 : diff === 'hard' ? 0.30 : 0.20;
+    if (rng() >= chance) return null;
+    const bp = botPlay(view, myIdx, rng); // respond view has pileSize > 0, so the minimum is 1 card
+    if (!bp || !bp.cards.length) return null;
+    return bp;
   }
 
   // Bot choice in the burn/add decision phase. Heuristics only; both
@@ -528,11 +665,22 @@
     if (!play) return 'pass';
     const seen = seenRankCounts(view);
     const mine = myRankCounts(view.players[myIdx].hand);
+    const myHand = view.players[myIdx].hand;
+    // Exact-claim proof: the claim names specific cards (rank AND suit).
+    // Any claimed card sitting in MY OWN hand proves the claim false on
+    // the spot — the strongest signal in the game.
+    if (play.claim && play.claim.some(c => myHand.includes(c))) return 'check';
     // Only MY OWN cards provably cannot be in the play. (Revealed cards went
     // back into someone's hand and can honestly be played again, so they are
     // a soft suspicion signal only, never proof.)
-    const maxPossible = 4 - mine[play.rank];
-    const certainBluff = play.count > maxPossible;
+    let certainBluff = false;
+    if (play.claim) {
+      const perRank = {};
+      for (const c of play.claim) { const r = parseCard(c).rank; perRank[r] = (perRank[r] || 0) + 1; }
+      for (const r in perRank) if (perRank[r] > 4 - mine[r]) certainBluff = true;
+    } else if (Number.isInteger(play.rank)) {
+      certainBluff = play.count > 4 - mine[play.rank];
+    }
     const isFinal = view.pendingWin === play.by;
     const pile = view.pileSize;
 
@@ -563,8 +711,11 @@
     // base rate makes every one of 5 responders likely to check, which ends
     // every round on the first play and stalls the game.
     const playerCards = view.players[play.by].count;
-    let suspicion = 0.04 + play.count * 0.02 + mine[play.rank] * 0.10
-      + (playerCards <= 2 ? 0.12 : 0) + (seen[play.rank] >= 3 ? 0.08 : 0);
+    const claimRanks = play.claim ? play.claim.map(c => parseCard(c).rank)
+      : (Number.isInteger(play.rank) ? [play.rank] : []);
+    const squeeze = claimRanks.length ? Math.max(...claimRanks.map(r => mine[r])) : 0;
+    let suspicion = 0.04 + play.count * 0.02 + squeeze * 0.10
+      + (playerCards <= 2 ? 0.12 : 0) + (claimRanks.some(r => seen[r] >= 3) ? 0.08 : 0);
     if (diff === 'easy') suspicion *= 0.6;
     if (diff === 'hard') suspicion *= 1.4;
     // A big pile makes a wrong check expensive — this is what lets piles
@@ -578,8 +729,9 @@
   return {
     RANKS, SUITS, SUIT_GLYPHS, cardId, parseCard, createDeck, shuffle, mulberry32,
     newGame, sortHand, pileSize, minPlayCount, validatePlay, applyPlay,
+    validateOverPlay, applyOverPlay, normalizeClaim, claimRank,
     currentResponder, validateRespond, applyRespond, validateDecision, applyDecision,
     assertConservation, publicView,
-    botPlay, botRespond, botDecide,
+    botPlay, botRespond, botDecide, botOverPlay,
   };
 });

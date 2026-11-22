@@ -370,5 +370,173 @@ for (let n = 2; n <= 6; n++) {
   console.log('Bot fuzz: ' + games + ' games, ' + actions + ' actions, all conserved');
 }
 
+/* --- NEW: exact-card claims (rank AND suit) --- */
+{
+  const s = rig([['7S', '7D', '3C'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['7S', '7D'], ['7H', '7D']); // right rank, WRONG suit on one card
+  ok(s.lastPlay.claim.join() === '7H,7D', 'exact claim stored on the play');
+  const res = E.applyRespond(s, 1, 'check');
+  ok(res.honest === false, 'right rank but wrong suit is a BLUFF under exact claims');
+  ok(s.players[0].hand.length === 3, 'wrong-suit bluffer takes the pile');
+}
+{
+  const s = rig([['7H', '7D', '3C'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['7H', '7D'], ['7D', '7H']); // exact match, order swapped
+  const res = E.applyRespond(s, 1, 'check');
+  ok(res.honest === true, 'exact claim matching as a set (any order) is honest');
+  ok(s.players[1].hand.length === 5, 'checker takes pile on exact-honest play');
+}
+{
+  const s = rig([['2H', '6H', '3C'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['2H', '6H'], ['7H', '7D']); // the motivating example: claim the 7 of Hearts
+  ok(s.lastPlay.rank === 6, 'uniform claim rank derived from the claim (7s)');
+  const res = E.applyRespond(s, 1, 'check');
+  ok(res.honest === false && res.revealed.join() === '2H,6H', 'claiming 7H/7D over 2H/6H is a bluff, actual cards revealed');
+}
+{
+  const s = rig([['7S', '7D', '3C'], ['2S', '3S', '4S']]);
+  throwsCode(() => E.applyPlay(s, 0, ['7S', '7D'], ['7H', '7H']), 'BAD_CLAIM', 'claiming the same exact card twice rejected');
+  throwsCode(() => E.applyPlay(s, 0, ['7S', '7D'], ['7H']), 'BAD_CLAIM', 'claim shorter than the play rejected');
+  throwsCode(() => E.applyPlay(s, 0, ['7S', '7D'], ['7H', '1S']), 'BAD_CLAIM', 'claiming a non-existent card rejected');
+  throwsCode(() => E.applyPlay(s, 0, ['7S', '7D'], ['7H', '7D', '7S']), 'BAD_CLAIM', 'claim longer than the play rejected');
+}
+{
+  // Mixed-rank exact claim is legal in free mode and is NOT a four-of-a-kind.
+  const s = rig([['AS', 'KS', 'QS', 'JS', '3C'], ['2S', '3S', '4S', '5S']]);
+  E.applyPlay(s, 0, ['AS', 'KS', 'QS', 'JS'], ['AH', 'KD', 'QC', 'JS']);
+  ok(s.lastPlay.four === false && s.lastPlay.rank === null, 'mixed-rank 4-card claim: no uniform rank, not a four');
+  E.applyRespond(s, 1, 'pass');
+  ok(s.phase === 'decide', 'mixed-rank 4-card claim goes to burn/add decision on all-pass (no auto-burn)');
+}
+{
+  // Four-of-a-kind under exact claims: claim all four suits of one rank.
+  const s = rig([['QS', 'QH', 'QD', 'QC', '3C'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['QS', 'QH', 'QD', 'QC'], ['QS', 'QH', 'QD', 'QC']);
+  ok(s.lastPlay.four === true, 'claiming all four suits of a rank is a four-of-a-kind');
+  E.applyRespond(s, 1, 'pass');
+  ok(s.burned.length === 4 && s.pile.length === 0, 'believed exact four-of-a-kind burns the pile');
+}
+{
+  // Sequence mode with exact claims: every claimed card must be the due rank.
+  const s = rig([['7S', '7H', '8C', '9D'], ['2S', '3S', '4S']], { mode: 'sequence' });
+  E.applyPlay(s, 0, ['9D', '8C'], ['7S', '7H']); // open claiming 7s
+  ok(s.expectedRank === 7, 'sequence: next claim must be 8s after claiming 7s');
+  E.applyRespond(s, 1, 'pass');
+  E.applyDecision(s, 0, 'add');
+  throwsCode(() => E.applyPlay(s, 0, ['7S'], ['9S']), 'BAD_DECLARATION', 'sequence rejects an exact claim of the wrong rank');
+  E.applyPlay(s, 0, ['7S'], ['8H']);
+  ok(s.lastPlay.claim.join() === '8H', 'sequence accepts an exact claim of the due rank (any suit)');
+}
+
+/* --- NEW: play over (responder plays instead of pass/check) --- */
+{
+  const s = rigPlayers(rig([[], [], []]), [['AS', 'AH', '9C'], ['2S', '3S', '4S'], ['5D', '6D', '7D']]);
+  E.applyPlay(s, 0, ['AS', 'AH'], ['AS', 'AH']);
+  ok(E.currentResponder(s) === 1, 'over-play test: responder is P1');
+  E.applyOverPlay(s, 1, ['2S'], ['2S']);
+  ok(s.phase === 'respond' && s.lastPlay.by === 1 && E.pileSize(s) === 3, 'play over: new play buries the old, pile grows');
+  ok(E.currentResponder(s) === 2, 'play over: response cycle restarts after the new player');
+  E.applyRespond(s, 2, 'pass');
+  ok(E.currentResponder(s) === 0, 'play over: original player now responds to the new play');
+  const res = E.applyRespond(s, 0, 'check');
+  ok(res.honest === true && s.players[0].hand.length === 4, 'check after over-play judges the LATEST play only; checker takes whole pile');
+  ok(s.turn === 1, 'honest over-player leads the next round');
+}
+{
+  const s = rig([['AS', 'AH', '9C'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['AS', 'AH'], 0);
+  throwsCode(() => E.applyOverPlay(s, 0, ['9C'], ['9C']), 'NOT_YOUR_RESPONSE', 'player cannot play over their own play');
+  throwsCode(() => E.applyOverPlay(s, 1, ['KS'], ['KS']), 'CARD_NOT_IN_HAND', 'over-play with a card not held rejected');
+}
+{
+  // A final play cannot be played over: it must be checked or passed.
+  const s = rig([['AS', 'AH'], ['2S', '3S', '4S']]);
+  E.applyPlay(s, 0, ['AS', 'AH'], ['AS', 'AH']);
+  ok(s.pendingWin === 0, 'final play pending');
+  throwsCode(() => E.applyOverPlay(s, 1, ['2S'], ['2S']), 'FINAL_PLAY_PENDING', 'playing over a final play is forbidden');
+  E.applyRespond(s, 1, 'pass');
+  ok(s.phase === 'over' && s.winner === 0, 'final play still wins by pass after over-play refusal');
+}
+{
+  // Over-play can itself be a final play.
+  const s = rig([['AS', 'AH', '9C'], ['2S']]);
+  E.applyPlay(s, 0, ['AS', 'AH'], ['AS', 'AH']);
+  E.applyOverPlay(s, 1, ['2S'], ['2S']);
+  ok(s.pendingWin === 1 && s.phase === 'respond', 'over-play with the last card is a pending final play');
+  E.applyRespond(s, 0, 'pass');
+  ok(s.phase === 'over' && s.winner === 1, 'over-played final card wins when passed');
+}
+{
+  const s = rig([['AS', 'AH', '9C'], ['2S', '3S', '4S']]);
+  throwsCode(() => E.applyOverPlay(s, 1, ['2S'], ['2S']), 'WRONG_PHASE', 'over-play during play phase rejected');
+}
+
+/* --- NEW: random first turn --- */
+{
+  for (let n = 2; n <= 6; n++) {
+    const defs = Array.from({ length: n }, (_, i) => ({ name: 'P' + i }));
+    const tally = new Array(n).fill(0);
+    for (let g = 0; g < 300; g++) {
+      const s = E.newGame(defs, { rng: E.mulberry32(99000 + n * 1000 + g) });
+      tally[s.turn]++;
+    }
+    const exp = 300 / n;
+    ok(tally.every(c => c > exp * 0.55 && c < exp * 1.45), 'first turn is random, ' + n + ' players (tally ' + tally.join('/') + ')');
+    ok(tally[0] < 300, 'seat 0 (host) does not always start, ' + n + ' players');
+  }
+}
+
+/* --- NEW: bot exact-claim behaviour --- */
+{
+  const view = {
+    phase: 'respond', canOverPlay: true, lastPlay: { by: 0, count: 1, rank: 6, claim: ['7H'], four: false },
+    pendingWin: null, pileSize: 2, revealedCards: [],
+    players: [
+      { idx: 0, name: 'X', count: 5, difficulty: 'medium' },
+      { idx: 1, name: 'Bot', count: 4, difficulty: 'easy', hand: ['7H', '2C', '3D', '9S'] },
+    ],
+    log: [],
+  };
+  ok(E.botRespond(view, 1, E.mulberry32(1)) === 'check', 'bot checks when it HOLDS the exact claimed card (7H)');
+  const bp = E.botPlay({ phase: 'play', pileSize: 0, declarationMode: 'free', expectedRank: null, revealedCards: [], log: [],
+    players: [{ idx: 0, name: 'B', count: 4, difficulty: 'medium', hand: ['KS', 'KH', '3D', '5C'] }] }, 0, E.mulberry32(4));
+  ok(Array.isArray(bp.claim) && bp.claim.length === bp.cards.length && new Set(bp.claim).size === bp.claim.length,
+    'botPlay returns a valid exact claim (one distinct card per played card)');
+}
+
+/* --- NEW: fuzz WITH play-over — games terminate, cards conserved --- */
+{
+  const diffs = ['easy', 'medium', 'hard'];
+  let games = 0, overs = 0;
+  for (let g = 0; g < 120; g++) {
+    const n = 2 + (g % 4); // 2..5 players
+    const mode = g % 2 === 0 ? 'free' : 'sequence';
+    const defs = Array.from({ length: n }, (_, i) => ({ name: 'B' + i, isBot: true, difficulty: diffs[(g + i) % 3] }));
+    const rng = E.mulberry32(55000 + g);
+    const s = E.newGame(defs, { rng, declarationMode: mode });
+    let guard = 0;
+    while (s.phase !== 'over' && guard < 30000) {
+      guard++;
+      if (s.phase === 'play') {
+        const bp = E.botPlay(E.publicView(s, s.turn), s.turn, rng);
+        E.applyPlay(s, s.turn, bp.cards, bp.claim);
+      } else if (s.phase === 'respond') {
+        const r = E.currentResponder(s);
+        const v = E.publicView(s, r);
+        const over = E.botOverPlay(v, r, rng);
+        if (over) { E.applyOverPlay(s, r, over.cards, over.claim); overs++; }
+        else E.applyRespond(s, r, E.botRespond(v, r, rng));
+      } else if (s.phase === 'decide') {
+        E.applyDecision(s, s.decisionFor, E.botDecide(E.publicView(s, s.decisionFor), s.decisionFor, rng));
+      }
+      E.assertConservation(s);
+    }
+    ok(s.phase === 'over', 'over-play fuzz game ' + g + ' (' + n + 'p, ' + mode + ') terminates');
+    games++;
+  }
+  ok(overs > 100, 'over-play fuzz actually exercised play-over (' + overs + ' over-plays in ' + games + ' games)');
+  console.log('Over-play fuzz: ' + games + ' games, ' + overs + ' over-plays, all conserved');
+}
+
 console.log('\nEngine tests: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

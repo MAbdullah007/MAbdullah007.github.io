@@ -67,6 +67,11 @@ async function main() {
     ok(joinedA.isHost && /^[A-Z2-9]{5}$/.test(joinedA.code), 'host creates room, gets 5-char code ' + joinedA.code);
     const code = joinedA.code;
 
+    A.clearMsgs();
+    A.send({ type: 'start' });
+    const errSolo = await A.waitFor(m => m.type === 'error' && /at least 2/.test(m.message), 'solo start error');
+    ok(!!errSolo, 'one player alone cannot start — minimum is 2 (server-enforced)');
+
     C.send({ type: 'join', code: 'ZZZZZ', name: 'Eve' });
     const errC = await C.waitFor(m => m.type === 'error', 'bad code error');
     ok(/Room not found/.test(errC.message), 'invalid room code gives a helpful error');
@@ -81,22 +86,14 @@ async function main() {
     const errB = await B.waitFor(m => m.type === 'error' && /Only the host/.test(m.message), 'non-host start error');
     ok(!!errB, 'non-host cannot start the game');
 
-    A.clearMsgs();
-    A.send({ type: 'start' });
-    const errMin = await A.waitFor(m => m.type === 'error' && /at least 3/.test(m.message), 'min-3 start error');
-    ok(!!errMin, 'two players cannot start — minimum is 3 (server-enforced)');
-
-    A.send({ type: 'addBot', difficulty: 'easy' });
-    await A.waitFor(m => m.type === 'lobby' && m.players.length === 3, 'bot added');
-    ok(true, 'host can add a bot to fill a seat');
-
+    // NEW: two players are enough to start (no third seat, no bot needed).
     A.clearMsgs(); B.clearMsgs();
     A.send({ type: 'start' });
     const viewA = (await A.waitFor(m => m.type === 'view', 'A first view')).view;
     await B.waitFor(m => m.type === 'view', 'B first view');
     const viewB = B.view;
-    ok(viewA.players[0].hand.length >= 8, 'A receives own hand (' + viewA.players[0].hand.length + ' cards)');
-    ok(viewA.players[1].hand === undefined && viewA.players[2].hand === undefined, 'A cannot see other hands');
+    ok(viewA.players.length === 2 && viewA.players[0].hand.length === 26, 'TWO players can start: 26 cards each, no bot fill');
+    ok(viewA.players[1].hand === undefined, 'A cannot see other hands');
     const bJson = JSON.stringify(viewB);
     ok(viewA.players[0].hand.every(c => !bJson.includes('"' + c + '"')), 'B\'s view contains none of A\'s cards (privacy)');
     ok(conserve(viewA), 'all 52 cards accounted for across players, pile and burned');
@@ -168,7 +165,7 @@ async function main() {
         }
       }
     }
-    ok(!!over && over.phase === 'over' && over.winner !== null, 'full online game (with burn/add decisions) reaches a winner (seat ' + (over && over.winner) + ')');
+    ok(!!over && over.phase === 'over' && over.winner !== null, 'full TWO-player online game (with burn/add decisions) reaches a winner (seat ' + (over && over.winner) + ')');
 
     A.clearMsgs();
     A.send({ type: 'rematch' });
@@ -176,7 +173,7 @@ async function main() {
     ok(rv.players.reduce((n, p) => n + p.count, 0) === 52 && rv.moveNo === 0, 'rematch deals a fresh 52-card game');
     A.close(); B2.close(); C.close();
 
-    /* ===== Room 2: the burn/add decision flow, 3 humans (the minimum) ===== */
+    /* ===== Room 2: the burn/add decision flow, 3 humans ===== */
     const D = new Client('D'); await D.connect();
     const F = new Client('F'); await F.connect();
     const G = new Client('G'); await G.connect();
@@ -347,6 +344,9 @@ async function main() {
       H.send({ type: 'reaction', kind: 'emoji', i: 1 });
       const r2 = await G1.waitFor(m => m.type === 'reaction' && m.kind === 'emoji' && m.i === 1, 'emoji reaction', 4000);
       ok(!!r2, 'emoji reaction relayed after the cooldown');
+      H.send({ type: 'addBot', difficulty: 'easy' });
+      const lob4 = await H.waitFor(m => m.type === 'lobby' && m.players.length === 4, 'bot added to fun room');
+      ok(lob4.players[3].isBot === true, 'host can still add a bot to fill a seat (optional, never required)');
       H.send({ type: 'start' });
       const fv = (await H.waitFor(m => m.type === 'view', 'fun game view')).view;
       ok(fv.players[0].avatar === '🦸' && fv.players[1].avatar === '🥷', 'avatars are present in game views');
@@ -364,6 +364,73 @@ async function main() {
       }
       ok(codes.size === 12 && ids.size === 12, '12 simultaneously created rooms: all codes and internal IDs unique');
       hosts.forEach(c => c.close());
+    }
+
+    /* ===== Room 4: exact-card claims, play-over, chat, voice signalling ===== */
+    {
+      const A = new Client('A4'); await A.connect();
+      const B = new Client('B4'); await B.connect();
+      A.send({ type: 'create', name: 'Ayesha' });
+      const jA = await A.waitFor(m => m.type === 'joined', 'A4 joined');
+      B.send({ type: 'join', code: jA.code, name: 'Bilal' });
+      const jB = await B.waitFor(m => m.type === 'joined', 'B4 joined');
+
+      // --- text chat relay + sanitising ---
+      A.clearMsgs(); B.clearMsgs();
+      A.send({ type: 'chat', text: 'Hello table!' });
+      const chatB = await B.waitFor(m => m.type === 'chat', 'B receives chat', 4000);
+      ok(chatB.idx === 0 && chatB.name === 'Ayesha' && chatB.text === 'Hello table!', 'chat relayed with sender name and index');
+      const chatEcho = await A.waitFor(m => m.type === 'chat', 'A receives chat echo', 4000);
+      ok(chatEcho.text === 'Hello table!', 'chat echoed to the sender');
+      await sleep(700); // chat rate limit window
+      A.clearMsgs(); B.clearMsgs();
+      A.send({ type: 'chat', text: '<script>alert(1)</script> hi' });
+      const chatClean = await B.waitFor(m => m.type === 'chat', 'sanitised chat', 4000);
+      ok(!/[<>]/.test(chatClean.text), 'chat text is sanitised (no HTML reaches clients)');
+
+      // --- voice presence + WebRTC signalling relay ---
+      A.clearMsgs(); B.clearMsgs();
+      A.send({ type: 'voice', action: 'join' });
+      const vm = await A.waitFor(m => m.type === 'voiceMembers', 'A voice members', 4000);
+      ok(vm.members.includes(0), 'voice join returns the current voice members');
+      const vj = await B.waitFor(m => m.type === 'voice' && m.action === 'join', 'B sees A join voice', 4000);
+      ok(vj.idx === 0, 'voice join broadcast to the room');
+      A.send({ type: 'rtc', to: 1, data: { kind: 'offer', sdp: 'fake-offer' } });
+      const rtc = await B.waitFor(m => m.type === 'rtc', 'B receives rtc signal', 4000);
+      ok(rtc.from === 0 && rtc.data.sdp === 'fake-offer', 'WebRTC signalling relayed seat-to-seat untouched');
+      A.send({ type: 'voice', action: 'leave' });
+      const vl = await B.waitFor(m => m.type === 'voice' && m.action === 'leave', 'B sees A leave voice', 4000);
+      ok(vl.idx === 0, 'voice leave broadcast to the room');
+
+      // --- exact-card claims + play over, live over the wire ---
+      A.send({ type: 'start' });
+      const v0 = (await A.waitFor(m => m.type === 'view', 'room4 first view')).view;
+      await B.waitFor(m => m.type === 'view', 'room4 B first view');
+      const byIdx = { 0: A, 1: B };
+      const turn = v0.turn, other = 1 - turn;
+      const T = byIdx[turn], O = byIdx[other];
+      const tHand = T.view.players[turn].hand;
+      // Duplicate exact claim must be rejected by the server.
+      T.clearMsgs();
+      T.send({ type: 'play', cards: tHand.slice(0, 2), claim: ['7H', '7H'], actionId: 'r4-dupe' });
+      const eDupe = await T.waitFor(m => m.type === 'error' && /Claim/.test(m.message), 'duplicate claim error', 4000);
+      ok(!!eDupe, 'server rejects claiming the same exact card twice');
+      // Honest exact claim: claim exactly the cards played.
+      T.clearMsgs(); O.clearMsgs();
+      T.send({ type: 'play', cards: tHand.slice(0, 2), claim: tHand.slice(0, 2), actionId: 'r4-play' });
+      const v1 = (await O.waitFor(m => m.type === 'view' && m.view.phase === 'respond', 'room4 respond view', 4000)).view;
+      ok(JSON.stringify(v1.lastPlay.claim) === JSON.stringify(tHand.slice(0, 2)), 'exact claim (rank + suit) is public in the view');
+      ok(v1.canOverPlay === true && v1.responder === other, 'responder may play over (view says so)');
+      // The responder plays over with one card, claimed exactly.
+      const oHand = O.view.players[other].hand;
+      O.send({ type: 'overPlay', cards: [oHand[0]], claim: [oHand[0]], actionId: 'r4-over' });
+      const v2 = (await T.waitFor(m => m.type === 'view' && m.view.lastPlay && m.view.lastPlay.by === other, 'room4 over-played view', 4000)).view;
+      ok(v2.pileSize === 3 && v2.responder === turn, 'play over lands on the pile; the original player responds next');
+      // Original player passes -> all passed -> decision belongs to the over-player.
+      T.send({ type: 'respond', action: 'pass', actionId: 'r4-pass' });
+      const v3 = (await O.waitFor(m => m.type === 'view' && m.view.phase === 'decide', 'room4 decide view', 4000)).view;
+      ok(v3.decisionFor === other, 'after an over-play, the burn/add decision belongs to the over-player');
+      A.close(); B.close();
     }
   } finally {
     server.kill();

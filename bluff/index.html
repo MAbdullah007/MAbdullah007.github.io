@@ -90,12 +90,12 @@
   }
 
   /* ---------- table ---------- */
-  #gameScreen { max-width: 640px; margin: 0 auto; padding: 0 10px 300px; }
+  #gameScreen { max-width: 640px; margin: 0 auto; padding: 0 10px 348px; }
   .felt {
-    margin-top: 10px; border-radius: 22px; padding: 14px 10px 18px;
+    margin-top: 10px; border-radius: 22px; padding: 12px 10px 12px;
     background: radial-gradient(ellipse at 50% 38%, #1a7a45 0%, #0f5a30 55%, #0a4225 100%);
     box-shadow: inset 0 0 0 3px rgba(242,193,78,.25), inset 0 0 60px rgba(0,0,0,.45), 0 14px 30px rgba(0,0,0,.4);
-    min-height: 300px; position: relative;
+    min-height: 268px; position: relative;
   }
   .opponents { position: absolute; inset: 0; pointer-events: none; }
   .opp {
@@ -135,11 +135,24 @@
   .opp .thinking { font-size: 10px; color: #ffe9a8; font-weight: 700; min-height: 13px; }
 
   .center-area { text-align: center; padding: 112px 2px 2px; }
+  /* 2 opponents sit in the top corners, so the centre can start higher. */
+  .felt.oc2 .center-area { padding-top: 88px; }
+  /* When the claim builder is open, the bottom bar grows tall — shrink the
+     table so its last line never slides underneath the bar. (Small screens
+     only; the desktop layout already fits everything in flow.) */
+  @media (max-width: 899px) {
+    .felt.compact { min-height: 0; }
+    .felt.compact .center-area { padding-top: 96px; }
+    .felt.oc2.compact .center-area { padding-top: 56px; }
+    .felt.oc3.compact .center-area, .felt.oc4.compact .center-area, .felt.oc5.compact .center-area { padding-top: 100px; }
+    .felt.compact .pile-wrap, .felt.compact .pile-empty { height: 76px; }
+    .felt.compact .eventline { margin-top: 6px; }
+  }
   .felt.oc3 .center-area, .felt.oc4 .center-area, .felt.oc5 .center-area { padding-left: 100px; padding-right: 100px; }
   @media (max-width: 350px) {
     .felt.oc3 .center-area, .felt.oc4 .center-area, .felt.oc5 .center-area { padding-left: 88px; padding-right: 88px; }
   }
-  .pile-wrap { position: relative; width: 92px; height: 104px; margin: 4px auto 2px; }
+  .pile-wrap { position: relative; width: 92px; height: 94px; margin: 4px auto 2px; }
   .pile-card {
     position: absolute; inset: 0; border-radius: 9px;
     background: repeating-linear-gradient(45deg, #7a1f2b 0 7px, #932634 7px 14px);
@@ -150,7 +163,7 @@
     font-weight: 800; font-size: 13px; border-radius: 999px; padding: 3px 9px; box-shadow: 0 3px 8px rgba(0,0,0,.4); z-index: 3;
   }
   .pile-empty {
-    width: 92px; height: 104px; margin: 4px auto 2px; border-radius: 9px;
+    width: 92px; height: 94px; margin: 4px auto 2px; border-radius: 9px;
     border: 2px dashed rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center;
     font-size: 12px; opacity: .7; padding: 8px;
   }
@@ -159,30 +172,35 @@
   .nextrank { font-size: 13px; opacity: .9; margin-top: 2px; }
   .nextrank b { color: #ffe9a8; }
   .eventline {
-    margin: 10px auto 0; max-width: 460px; font-size: 13.5px; line-height: 1.45;
-    background: rgba(0,0,0,.3); border-radius: 12px; padding: 8px 12px; min-height: 38px;
+    margin: 8px auto 0; max-width: 460px; font-size: 13.5px; line-height: 1.45;
+    background: rgba(0,0,0,.42); border-radius: 12px; padding: 6px 12px; min-height: 30px;
   }
   .eventline .reveal { display: inline-flex; gap: 4px; vertical-align: middle; margin: 0 2px; }
   .minicard {
     display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 28px; padding: 0 3px;
-    background: #fff; color: #1b1b1b; border-radius: 4px; font-size: 12px; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+    background: linear-gradient(160deg, #ffffff, #f4f1e4); color: #1b1b1b; border-radius: 4px; font-size: 12px; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+    border: 1px solid #c9c4ae;
   }
   .minicard.red { color: #c62828; }
+  /* A CLAIMED card (what a player SAYS they played) gets a gold frame so it
+     is never confused with a revealed ACTUAL card. */
+  .minicard.claim { border: 2px solid #f2c14e; box-shadow: 0 0 0 1px rgba(242,193,78,.35), 0 1px 3px rgba(0,0,0,.4); }
+  .claimcards { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 4px; }
 
   /* ---------- my area ---------- */
   .mybar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: linear-gradient(180deg, rgba(5,26,17,0) 0%, rgba(5,26,17,.96) 22%);
-    padding: 18px 10px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(5,26,17,0) 0%, rgba(5,26,17,.96) 15%);
+    padding: 12px 10px calc(10px + env(safe-area-inset-bottom));
   }
   .mybar-inner { max-width: 640px; margin: 0 auto; position: relative; }
   .turn-banner { text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 8px; min-height: 20px; }
   .turn-banner.mine { color: #ffe9a8; }
-  .hand { min-height: 96px; overflow-x: auto; scrollbar-width: none; }
+  .hand { min-height: 88px; overflow-x: auto; scrollbar-width: none; }
   .hand::-webkit-scrollbar { display: none; }
-  .handRow { display: flex; width: max-content; margin: 0 auto; padding: 16px 10px 4px; }
+  .handRow { display: flex; width: max-content; margin: 0 auto; padding: 10px 10px 4px; }
   .pcard {
-    flex: 0 0 auto; width: 52px; height: 74px; margin-left: -16px; border-radius: 8px; background: #fdfdf8;
+    flex: 0 0 auto; width: 52px; height: 74px; margin-left: -16px; border-radius: 8px; background: linear-gradient(160deg, #ffffff 0%, #fdfdf8 55%, #f1eedd 100%);
     color: #1b1b1b; position: relative; box-shadow: 0 3px 8px rgba(0,0,0,.45); border: 1px solid #c9c4ae;
     transition: transform .12s; user-select: none; cursor: pointer;
   }
@@ -191,7 +209,12 @@
   .pcard.sel { transform: translateY(-16px); box-shadow: 0 0 0 3px #f2c14e, 0 10px 16px rgba(0,0,0,.5); z-index: 5; }
   .pcard .r { position: absolute; top: 4px; left: 6px; font-weight: 800; font-size: 15px; line-height: 1; }
   .pcard .s { position: absolute; top: 20px; left: 6px; font-size: 13px; line-height: 1; }
-  .pcard .big { position: absolute; right: 5px; bottom: 3px; font-size: 24px; opacity: .9; }
+  /* Large suit in the CENTER of the card, like a real playing card. */
+  .pcard .big { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); font-size: 27px; line-height: 1; opacity: .92; }
+  /* Bottom-right corner index, upside down like a real card. */
+  .pcard .br { position: absolute; right: 5px; bottom: 3px; transform: rotate(180deg); font-weight: 800; font-size: 11px; line-height: 1.05; text-align: center; }
+  .pcard .br span { display: block; }
+  .claim-badge { position: absolute; left: -16px; top: -13px; z-index: 4; background: #0b3523; color: #ffe9a8; border: 2px solid #f2c14e; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 12.5px; box-shadow: 0 3px 8px rgba(0,0,0,.45); white-space: nowrap; }
   .pcard:disabled { cursor: default; }
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions .btn { flex: 1; }
@@ -201,10 +224,70 @@
   .selInfo b { color: #f2c14e; }
   .rankGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 7px; }
   .rankChip {
-    padding: 9px 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #dcefe2;
+    padding: 7px 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #dcefe2;
     border: 1.5px solid rgba(255,255,255,.28); font-weight: 800; font-size: 15px;
   }
   .rankChip.on { background: #f2c14e; color: #231a02; border-color: #ffe9a8; }
+  .rankChip:disabled { opacity: .35; cursor: not-allowed; }
+  /* ---------- claim builder (exact cards: rank + suit) ---------- */
+  .claimRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .claimSlot {
+    width: 44px; height: 60px; border-radius: 7px; background: linear-gradient(160deg, #ffffff, #f4f1e4);
+    color: #1b1b1b; border: 2px solid #f2c14e; position: relative; cursor: pointer; padding: 0;
+    box-shadow: 0 3px 8px rgba(0,0,0,.4); font-family: inherit;
+  }
+  .claimSlot.red { color: #c62828; }
+  .claimSlot .r { position: absolute; top: 3px; left: 5px; font-weight: 800; font-size: 14px; line-height: 1; }
+  .claimSlot .s { position: absolute; top: 18px; left: 5px; font-size: 12px; line-height: 1; }
+  .claimSlot .big { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); font-size: 23px; line-height: 1; }
+  .claimSlot.active { box-shadow: 0 0 0 3px #ffe9a8, 0 0 16px rgba(242,193,78,.65); transform: translateY(-4px); }
+  .claimSlot .tap { position: absolute; bottom: 2px; left: 0; right: 0; font-size: 8.5px; font-weight: 700; color: #8a7a2a; text-align: center; }
+  .suitGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .suitChip {
+    padding: 6px 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #f4f1e6;
+    border: 1.5px solid rgba(255,255,255,.28); font-weight: 800; font-size: 19px; line-height: 1;
+  }
+  .suitChip.red { color: #ff8a80; }
+  .suitChip.on { background: #f2c14e; color: #231a02; border-color: #ffe9a8; }
+  .suitChip.on.red { color: #c62828; }
+  .claimHint { text-align: center; font-size: 12.5px; opacity: .85; margin-top: 7px; line-height: 1.45; }
+  .actionHint { text-align: center; font-size: 12.5px; color: #cfe8d4; opacity: .92; margin-top: 7px; line-height: 1.45; min-height: 17px; }
+  .actionHint b { color: #ffe9a8; }
+  /* ---------- voice bar + chat ---------- */
+  .voicebar {
+    max-width: 640px; margin: 8px auto 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px 10px;
+  }
+  @media (min-width: 900px) { .voicebar { max-width: 1080px; } }
+  .voicebar .vstat { font-size: 12.5px; opacity: .9; margin-right: auto; line-height: 1.4; }
+  .voicebar .vstat b { color: #ffe9a8; }
+  .vbtn {
+    padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; font-family: inherit;
+    background: rgba(255,255,255,.12); color: #f4f1e6; border: 1px solid rgba(255,255,255,.25); cursor: pointer;
+  }
+  .vbtn.on { background: #2e7d32; border-color: #57d977; color: #fff; }
+  .vbtn.warn { background: #8a3c14; border-color: #e07840; }
+  .chatPanel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: #0b3523; border-top: 2px solid rgba(242,193,78,.55);
+    box-shadow: 0 -12px 34px rgba(0,0,0,.55);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; max-height: 62vh;
+  }
+  .chatPanel.hidden { display: none; }
+  .chatMsgs { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 0 10px; min-height: 60px; }
+  .chatMsg { font-size: 14px; line-height: 1.4; background: rgba(255,255,255,.06); border-radius: 10px; padding: 6px 10px; max-width: 92%; align-self: flex-start; overflow-wrap: anywhere; }
+  .chatMsg.mine { align-self: flex-end; background: rgba(242,193,78,.16); }
+  .chatMsg .who { font-weight: 800; color: #ffe9a8; font-size: 12.5px; display: block; }
+  .chatMsg.mine .who { color: #f2c14e; }
+  .chatRow { display: flex; gap: 8px; }
+  .chatRow input { flex: 1; }
+  .unreadDot {
+    position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 999px;
+    background: #e05252; color: #fff; font-size: 10.5px; font-weight: 800; display: none;
+    align-items: center; justify-content: center; padding: 0 4px;
+  }
+  .unreadDot.show { display: inline-flex; }
 
   /* ---------- lobby / modal / winner ---------- */
   .playerlist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -306,7 +389,7 @@
     .pcard { width: 72px; height: 104px; margin-left: -19px; border-radius: 10px; }
     .pcard .r { font-size: 20px; top: 5px; left: 8px; }
     .pcard .s { font-size: 16px; top: 26px; left: 8px; }
-    .pcard .big { font-size: 35px; right: 7px; bottom: 5px; }
+    .pcard .big { font-size: 35px; }
     .pcard.sel { transform: translateY(-18px); }
     .actions .btn { padding-top: 13px; padding-bottom: 13px; font-size: 16.5px; }
   }
@@ -330,6 +413,35 @@
     .pcard { width: 68px; height: 96px; }
     .pcard .big { font-size: 32px; }
     .actions .btn { padding-top: 11px; padding-bottom: 11px; }
+    /* Extra squeeze so a 730px-tall window fits everything with no scroll,
+       even with the claim builder open. */
+    .felt { min-height: 246px; margin-top: 8px; }
+    .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 254px; }
+    .center-area { padding-top: 84px; }
+    .felt.oc2 .center-area { padding-top: 76px; }
+    .pile-wrap { width: 92px; height: 88px; }
+    .pile-empty { width: 92px; height: 88px; }
+    .eventline { margin-top: 6px; padding: 5px 12px; min-height: 30px; font-size: 12.5px; line-height: 1.35; }
+    .declare { font-size: 15px; }
+    .claimSlot { width: 42px; height: 50px; }
+    .claimSlot .big { font-size: 20px; }
+    .suitChip { padding: 3px 0; }
+    .rankChip { padding: 4px 0; }
+    .selInfo { min-height: 0; }
+    .turn-banner { margin-bottom: 5px; }
+    .mybar { padding-top: 4px; }
+    .hand { min-height: 94px; }
+    .handRow { padding-top: 6px; }
+    .pcard { width: 64px; height: 84px; }
+    .actions .btn { padding-top: 8px; padding-bottom: 8px; }
+    /* The claim builder becomes one horizontal strip instead of a stack:
+       info line, then claim slots + rank grid + suit grid side by side. */
+    #declPanel:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; }
+    #declPanel .selInfo { flex: 1 1 100%; }
+    #declPanel .claimRow { margin-top: 4px; }
+    #declPanel .rankGrid { flex: 1 1 340px; margin-top: 4px; }
+    #declPanel .suitGrid { flex: 0 1 300px; margin-top: 4px; }
+    #declPanel .claimHint { flex: 1 1 100%; margin-top: 4px; font-size: 11.5px; }
   }
   @media (min-width: 900px) and (max-height: 700px) {
     .felt { min-height: 252px; }
@@ -378,7 +490,7 @@
     <div class="seg" id="declSeg">
       <button data-v="free" class="on">Free bluff</button><button data-v="sequence">Sequence</button>
     </div>
-    <p class="sub" style="margin-top:8px">Free bluff: declare any rank you like. Sequence: the first play of a round declares any rank, then each play must declare the next rank up.</p>
+    <p class="sub" style="margin-top:8px">Free bluff: claim any exact cards (rank + suit) you like. Sequence: the first play of a round claims any rank, then each play must claim the next rank up.</p>
     <div style="height:6px"></div>
     <button class="btn big" id="playBotsBtn">Start bot game</button>
   </div>
@@ -397,6 +509,15 @@
     <p class="sub" style="margin-top:8px">Online play needs the game server running. Bot games work fully offline.</p>
   </div>
 
+  <div class="card-panel hidden" id="savedGamePanel">
+    <h2>Saved game</h2>
+    <p class="sub" id="savedGameInfo">You have a bot game in progress.</p>
+    <div class="row">
+      <button class="btn" id="resumeLocalBtn">Resume saved game</button>
+      <button class="btn ghost" id="discardLocalBtn">Discard</button>
+    </div>
+  </div>
+
   <div class="card-panel">
     <button class="btn ghost big" id="howBtn">How to Play</button>
     <div class="row" style="margin-top:10px">
@@ -404,7 +525,7 @@
       <button class="btn ghost" id="resumeBtn">Rejoin last room</button>
     </div>
   </div>
-  <p class="footer-note">One 52-card deck · Rooms hold 3–6 players · Opening play needs at least 2 cards · Declare any rank — if everyone passes, you burn the pile or add more</p>
+  <p class="footer-note">One 52-card deck · Rooms hold 2–6 players — two friends can play alone · Opening play needs at least 2 cards · Claim exact cards (rank + suit) — if everyone passes, you burn the pile or add more</p>
 </div>
 
 <!-- ================= LOBBY ================= -->
@@ -455,9 +576,17 @@
   <div class="topbar">
     <span class="title">Bluff!</span>
     <span class="chip" id="roomChip"></span>
+    <button class="iconbtn hidden" id="chatBtn" title="Room chat" style="position:relative">💬<span class="unreadDot" id="chatUnread"></span></button>
     <button class="iconbtn" id="soundBtnGame" title="Sound on/off">♪</button>
     <button class="iconbtn" id="helpBtnGame" title="How to play">?</button>
-    <button class="iconbtn" id="leaveGameBtn" title="Leave game">✕</button>
+    <button class="iconbtn hidden" id="saveExitBtn" title="Save & exit — your seat is held, rejoin any time">💾</button>
+    <button class="iconbtn" id="leaveGameBtn" title="Leave for good">✕</button>
+  </div>
+  <div class="voicebar hidden" id="voiceBar">
+    <span class="vstat" id="voiceStatus">🎙️ Voice chat is off</span>
+    <button class="vbtn" id="voiceJoinBtn">Join voice</button>
+    <button class="vbtn hidden" id="voiceMuteBtn">Mute</button>
+    <button class="vbtn warn hidden" id="voiceLeaveBtn">Leave voice</button>
   </div>
   <div id="gameScreen">
     <div class="felt" id="felt">
@@ -480,12 +609,25 @@
       <div class="turn-banner" id="turnBanner"></div>
       <div class="decl hidden" id="declPanel">
         <div class="selInfo" id="selInfo"></div>
+        <div class="claimRow" id="claimRow"></div>
         <div class="rankGrid" id="rankGrid"></div>
+        <div class="suitGrid" id="suitGrid"></div>
+        <div class="claimHint" id="claimHint"></div>
       </div>
       <div class="hand" id="myHand"></div>
       <div class="actions" id="actionBar"></div>
+      <div class="actionHint" id="actionHint"></div>
     </div>
   </div>
+  <div class="chatPanel hidden" id="chatPanel">
+    <div class="rxnSheetHead"><b>💬 Room chat</b><button class="rxnClose" id="chatClose" type="button" aria-label="Close chat">✕</button></div>
+    <div class="chatMsgs" id="chatMsgs"><div class="chatMsg"><span class="who">Table</span>No messages yet — say salaam!</div></div>
+    <div class="chatRow">
+      <input id="chatInput" class="field" maxlength="300" placeholder="Type a message…" autocomplete="off">
+      <button class="btn" id="chatSendBtn" style="flex:0 0 84px">Send</button>
+    </div>
+  </div>
+  <div id="voiceAudios" class="hidden"></div>
 </div>
 
 <!-- ================= HOW TO PLAY ================= -->
@@ -495,30 +637,38 @@
     <p><b>Goal:</b> be the first to get rid of all your cards — but your last play has to survive.</p>
     <h3>The basics</h3>
     <ul>
-      <li>One 52-card deck is dealt out completely to 2–6 players.</li>
-      <li>On your turn, play 1–4 cards face down, then <b>declare any rank you like</b> — select two Kings and declare "two Queens" if you dare. Your real cards stay secret; only the count and your declared rank are public.</li>
-      <li><b>Sequence style</b> (chosen when the game is created): the first play of a round declares any rank, and each later play in that round must declare the next rank up.</li>
+      <li>One 52-card deck is dealt out completely to 2–6 players. Rooms need only <b>2 players</b> to start. The first turn of every game goes to a <b>random player</b> — the host gets no advantage.</li>
+      <li>On your turn, tap 1–4 cards in your hand to select them, then play them face down.</li>
+    </ul>
+    <h3>Claim exact cards — rank AND suit</h3>
+    <ul>
+      <li>Every play makes a <b>claim</b>: you name the exact card you say each played card is — rank and suit, like <b>7♥ (Seven of Hearts)</b>.</li>
+      <li>After selecting your cards, the claim starts as your real cards. Tap a claimed card, then change its <b>rank</b> or <b>suit</b> to bluff. Claiming a card that is not what you played is a bluff — even the right rank in the wrong suit (claiming 7♥ while playing 7♠) is a lie.</li>
+      <li>Your real cards stay secret. Only the claim (with its gold frame) is public.</li>
+      <li><b>Sequence style</b> (chosen when the game is created): the first play of a round may claim any rank, and each later play in that round must claim the next rank up (suits are still yours to choose).</li>
     </ul>
     <h3>Opening rule</h3>
     <ul>
       <li>The first play on an <b>empty pile must be at least 2 cards</b> (2, 3 or 4). Only exception: if you hold just one card in total, you may play it.</li>
       <li>Once the pile has cards, you may play a single card again.</li>
     </ul>
-    <h3>Check (challenge) or Pass</h3>
+    <h3>Your three answers to a play: Play over, Check, or Pass</h3>
     <ul>
-      <li>After every play, each other player in turn order chooses <b>CHECK</b> (challenge it) or <b>PASS</b>.</li>
-      <li>The first CHECK flips the played cards and compares them with the <b>declaration</b>: if they really are the declared rank, the play was honest and the <b>checker takes the whole pile</b>. If even one card is wrong, it was a bluff and the <b>player who played takes the whole pile</b>.</li>
-      <li>Whoever wins a challenge leads the next round.</li>
+      <li>After every play, each other player in turn order answers in one of three ways:</li>
+      <li><b>PLAY OVER</b> — instead of answering the claim, play 1–4 of your own cards on top of the pile with your own claim. The old claim is buried; now the others answer YOUR play. (Not allowed against a final play — that one must be checked or passed.)</li>
+      <li><b>CHECK</b> — challenge the claim. The played cards flip over and are compared with the claimed cards, rank and suit. Honest claim: the <b>checker takes the whole pile</b>. Bluff: the <b>player who bluffed takes the whole pile</b>. Whoever wins the challenge leads the next round.</li>
+      <li><b>PASS</b> — let it go and move to the next player.</li>
+      <li><b>When is a bluff proven?</b> If a claim names a card sitting in YOUR hand — say the claim is 7♥ and you hold the 7♥ — the claim cannot be true. That is the perfect moment to CHECK.</li>
     </ul>
     <h3>Everyone passed? Burn the pile — or add more</h3>
     <ul>
       <li>If <b>everyone passes</b> your play, the turn comes back to you with a choice:</li>
       <li><b>BURN PILE</b> — the whole pile leaves the game for good (burned cards never come back), and you open a fresh play. The opening rule applies again: at least 2 cards.</li>
-      <li><b>ADD MORE CARDS</b> — keep the pile and play more cards on top of it, with a new declaration. The others respond again — and if they all pass again, you choose again.</li>
+      <li><b>ADD MORE CARDS</b> — keep the pile and play more cards on top of it, with a new claim. The others respond again — and if they all pass again, you choose again.</li>
     </ul>
     <h3>Four of a kind — the instant burn</h3>
     <ul>
-      <li>Playing 4 cards declares four of a kind of your chosen rank.</li>
+      <li>Claiming <b>all four suits of one rank</b> (7♠ 7♥ 7♦ 7♣) is a four-of-a-kind claim.</li>
       <li>If someone CHECKs, the normal challenge above decides who takes the pile.</li>
       <li>If <b>everyone PASSes</b>, the claim is believed and the <b>whole pile is burned automatically</b> — no choice needed. You open the next round.</li>
     </ul>
@@ -527,8 +677,14 @@
       <li>Playing your last card doesn't win by itself. You win only if that play survives: everyone passes, or a CHECK shows it was honest.</li>
       <li>If a CHECK catches your last play as a bluff, you take the pile and the game goes on.</li>
     </ul>
+    <h3>Saving, chat and voice</h3>
+    <ul>
+      <li><b>Bot games</b> save automatically on this device — resume them from the home screen.</li>
+      <li><b>Online games:</b> the 💾 button saves &amp; exits — your seat is held and you rejoin with "Rejoin last room". If you close or refresh by accident, just rejoin the same way. Leaving for good (✕) hands your seat to a bot so the game can finish.</li>
+      <li>Use the 💬 button for room chat, and <b>Join voice</b> to talk live with the table (microphone needed; voice works peer-to-peer, independently of turns).</li>
+    </ul>
     <h3>Example turn</h3>
-    <p>The pile is empty, so the opening needs 2+ cards. Maria plays 2 cards — really two Kings — but declares "two Queens". Tom PASSes. You hold three Queens yourself, so her claim is impossible — you CHECK. The cards flip: K, K — a bluff! Maria takes the whole pile, and you lead the next round. If everyone had passed instead, Maria would choose: burn the pile and open fresh, or add more cards on top.</p>
+    <p>The pile is empty, so the opening needs 2+ cards. Maria plays 2 cards — really the 2♥ and 6♥ — but claims "7♥ and 7♦". Tom PASSes. You are holding the real 7♥ yourself, so her claim is impossible — you CHECK. The cards flip: 2♥, 6♥ — a bluff! Maria takes the whole pile, and you lead the next round. If everyone had passed instead, Maria would choose: burn the pile and open fresh, or add more cards on top.</p>
     <div style="height:8px"></div>
     <button class="btn big" id="closeHowBtn">Got it</button>
   </div>
@@ -693,11 +849,59 @@ function refreshSoundButtons(){
 let mode = null;               // 'bots' | 'online'
 let local = null;              // bot mode: { state }
 let view = null;               // last publicView rendered
-let selected = new Set();
-let selectedRank = null;       // the rank the player chose to declare
-let turnKey = '';              // detects a fresh turn to reset declaration state
+let selCards = [];             // selected card ids, in tap order
+let claimSel = [];             // exact claimed card per selected card (parallel to selCards)
+let activeSlot = 0;            // claim slot currently being edited
+let uiCtx = '';                // action-context key: a change resets selection + claim
 let botTimer = null;
 let lastEventSig = '';
+
+/* ---------- claim helpers (exact cards: rank + suit) ---------- */
+function defaultClaim(cards, forcedRank){
+  // The claim starts as the player's REAL cards (honest). In sequence mode
+  // the rank is forced: keep each card's suit where possible, then hand
+  // out the still-unused suits so no exact card is claimed twice.
+  if (forcedRank === null || forcedRank === undefined) return cards.slice();
+  const used = new Set();
+  const claim = cards.map(c => {
+    const s = parseCard(c).suit;
+    if (!used.has(s)) { used.add(s); return BluffEngine.cardId(forcedRank, s); }
+    return null;
+  });
+  for (let i = 0; i < claim.length; i++) {
+    if (claim[i]) continue;
+    for (let s = 0; s < 4; s++) {
+      const id = BluffEngine.cardId(forcedRank, s);
+      if (!used.has(id)) { used.add(id); claim[i] = id; break; }
+    }
+  }
+  return claim;
+}
+function resetClaimFromSelection(forcedRank){
+  claimSel = defaultClaim(selCards, forcedRank);
+  activeSlot = 0;
+}
+function claimText(){ return claimSel.map(c => RANKS[parseCard(c).rank] + glyph(c)).join(' '); }
+function setSlotCard(id){
+  if (!claimSel.length) return;
+  if (claimSel.some((c, i) => i !== activeSlot && c === id)) {
+    toast('That exact card is already claimed in this play — a deck has only one ' + id.replace(/.$/, m => m) + '.');
+    return;
+  }
+  claimSel[activeSlot] = id;
+  sfx.select();
+  if (view) renderGame(view);
+}
+function setSlotRank(r){
+  if (!claimSel.length) return;
+  const cur = parseCard(claimSel[activeSlot]);
+  setSlotCard(BluffEngine.cardId(r, cur.suit));
+}
+function setSlotSuit(s){
+  if (!claimSel.length) return;
+  const cur = parseCard(claimSel[activeSlot]);
+  setSlotCard(BluffEngine.cardId(cur.rank, s));
+}
 let gameOverShown = false;
 
 function showScreen(which){
@@ -717,20 +921,24 @@ function friendlyErr(e){
     DUPLICATE_CARD: 'Pick each card only once.',
     WRONG_PHASE: 'That move is not possible right now.',
     BAD_DECLARATION: 'That declaration is not allowed right now.',
+    BAD_CLAIM: 'Claim one exact card for each card you play — the same card cannot be claimed twice.',
+    FINAL_PLAY_PENDING: 'That was a final play — CHECK it or PASS; you cannot play over it.',
     NOT_YOUR_DECISION: 'It is not your decision to make.',
   };
   return map[e.code] || e.message || 'Move not allowed.';
 }
-function miniCard(c){
+function miniCard(c, extra){
   const p = parseCard(c);
-  return '<span class="minicard' + (isRed(c) ? ' red' : '') + '">' + RANKS[p.rank] + glyph(c) + '</span>';
+  return '<span class="minicard' + (isRed(c) ? ' red' : '') + (extra ? ' ' + extra : '') + '">' + RANKS[p.rank] + glyph(c) + '</span>';
 }
+function claimMinis(claim){ return '<span class="claimcards">' + (claim || []).map(c => miniCard(c, 'claim')).join('') + '</span>'; }
 function eventText(ev, v){
   const nm = (i) => esc(v.players[i].name);
   switch (ev.type) {
-    case 'play': return nm(ev.by) + ' played <b>' + ev.count + ' × ' + RANK_NAMES[ev.rank] + '</b>' + (ev.four ? ' — <b>FOUR OF A KIND!</b>' : '');
+    case 'play': return nm(ev.by) + (ev.over ? ' played <b>over</b> with ' : ' played ') + '<b>' + ev.count + ' card' + (ev.count === 1 ? '' : 's') + '</b> claiming ' +
+      (ev.claim ? claimMinis(ev.claim) : '<b>' + RANK_NAMES[ev.rank] + '</b>') + (ev.four ? ' — <b>FOUR OF A KIND!</b>' : '');
     case 'pass': return nm(ev.by) + ' passed.';
-    case 'challenge': return nm(ev.by) + ' CHECKED ' + nm(ev.against) + ': <span class="reveal">' + ev.revealed.map(miniCard).join('') + '</span> ' +
+    case 'challenge': return nm(ev.by) + ' CHECKED ' + nm(ev.against) + (ev.claim ? ': claim was ' + claimMinis(ev.claim) + ' — actual ' : ': ') + '<span class="reveal">' + ev.revealed.map(c => miniCard(c)).join('') + '</span> ' +
       (ev.honest ? '— <b>honest!</b> ' + nm(ev.by) + ' takes the pile.' : '— <b>BLUFF!</b> ' + nm(ev.against) + ' takes the pile.');
     case 'four-burn': return 'Everyone passed — the four of a kind is believed! <b>' + ev.burned + ' cards burned</b>, out of the game.';
     case 'decide': return 'Everyone passed — <b>' + nm(ev.by) + '</b> decides: burn the pile or add more cards.';
@@ -794,7 +1002,10 @@ function soundCue(v){
   if (last.type === 'challenge') { sfx.check(); setTimeout(() => (last.honest === (last.by !== me) ? sfx.good() : sfx.bad()), 200); pileFx(last.honest ? 'glow' : 'shake'); botBanter(last, v); }
   else if (last.type === 'four-burn' || last.type === 'burn') { sfx.burn(); pileFx('burnflash'); }
   else if (last.type === 'win') { v.winner === me ? sfx.win() : sfx.lose(); winBurst(); botBanter(last, v); }
-  else if (last.type === 'play' && last.by !== me) sfx.place();
+  else if (last.type === 'play' && last.by !== me) {
+    sfx.place();
+    if (last.claim) showBubble(last.by, 'Claims ' + last.claim.map(c => RANKS[parseCard(c).rank] + glyph(c)).join(' '));
+  }
   if (v.phase === 'play' && v.turn === me) sfx.turn();
   if (v.phase === 'respond' && v.responder === me) sfx.turn();
   if (v.phase === 'decide' && v.decisionFor === me) sfx.turn();
@@ -856,11 +1067,50 @@ function buildAvatarPick(el, onPick){
 }
 
 /* ================= game rendering (shared by both modes) ================= */
+function forcedRankOf(v){
+  return (v.declarationMode === 'sequence' && v.expectedRank !== null && v.expectedRank !== undefined) ? v.expectedRank : null;
+}
+function paintClaimPanel(v, over){
+  // The claim builder: one slot per selected card. Tap a slot to make it
+  // active, then tap a rank and/or a suit to set the exact claimed card.
+  const forced = forcedRankOf(v);
+  const selText = selCards.length
+    ? 'Your cards: <b>' + selCards.map(c => RANKS[parseCard(c).rank] + glyph(c)).join(' ') + '</b> (' + selCards.length + ' selected)'
+    : 'Tap cards in your hand to select them.';
+  $('selInfo').innerHTML = (over ? '<b>Play over:</b> ' : '') + selText;
+  $('claimRow').innerHTML = claimSel.map((c, i) => {
+    const p = parseCard(c);
+    return '<button class="claimSlot' + (i === activeSlot ? ' active' : '') + '" data-slot="' + i + '">' +
+      '<span class="r' + (isRed(c) ? ' red' : '') + '">' + RANKS[p.rank] + '</span>' +
+      '<span class="s' + (isRed(c) ? ' red' : '') + '">' + glyph(c) + '</span>' +
+      '<span class="big' + (isRed(c) ? ' red' : '') + '">' + glyph(c) + '</span>' +
+      (i === activeSlot ? '<span class="tap">editing</span>' : '') + '</button>';
+  }).join('') || '<span class="sub" style="margin:0">Your claim appears here, one card per card played.</span>';
+  $('claimRow').querySelectorAll('.claimSlot').forEach(el => el.addEventListener('click', () => {
+    activeSlot = Number(el.dataset.slot); sfx.select(); renderGame(view);
+  }));
+  $('rankGrid').querySelectorAll('.rankChip').forEach(ch => {
+    const r = Number(ch.dataset.rank);
+    ch.classList.toggle('on', claimSel.length > 0 && parseCard(claimSel[activeSlot]).rank === r);
+    ch.disabled = forced !== null;
+  });
+  $('suitGrid').querySelectorAll('.suitChip').forEach(ch => {
+    ch.classList.toggle('on', claimSel.length > 0 && parseCard(claimSel[activeSlot]).suit === Number(ch.dataset.suit));
+  });
+  $('claimHint').textContent = !selCards.length ? ''
+    : forced !== null
+      ? 'Sequence: the rank is fixed to ' + RANK_NAMES[forced] + ' — only the suits can change. A claim that is not exactly your cards is a bluff.'
+      : 'Your claim starts as your real cards. Change a rank or a suit to bluff — the right rank in the wrong suit is still a lie.';
+}
 function renderGame(v){
   view = v;
   const me = myIdx();
   if (mode === 'bots' && localAvatars) v.players.forEach((p, i) => { if (!p.avatar) p.avatar = localAvatars[i]; });
   soundCue(v);
+  // Selection belongs to one action context; a new turn/response clears it.
+  const actorNow = v.phase === 'play' ? v.turn : v.phase === 'decide' ? v.decisionFor : v.responder;
+  const ctx = v.phase + '|' + actorNow + '|' + v.moveNo;
+  if (ctx !== uiCtx) { uiCtx = ctx; selCards = []; claimSel = []; activeSlot = 0; }
   // opponents in table order starting after me, seated around the table
   const oppHtml = [];
   for (let k = 1; k < v.players.length; k++) {
@@ -879,20 +1129,28 @@ function renderGame(v){
   $('opponents').className = 'opponents n' + oppHtml.length;
   Object.keys(activeBubbles).forEach(i => paintBubble(Number(i)));
   $('felt').className = 'felt oc' + oppHtml.length;
-  // pile
+  // pile (+ a "current claim" badge, like a table plaque)
   if (v.pileSize === 0) {
     $('pileArea').innerHTML = '<div class="pile-empty">Pile is empty</div>';
   } else {
-    $('pileArea').innerHTML = '<div class="pile-wrap">' +
+    let badge = '';
+    if (v.lastPlay) {
+      const lp0 = v.lastPlay;
+      const uniform = lp0.rank !== null && lp0.rank !== undefined;
+      badge = '<span class="claim-badge">Claim: ' + (uniform ? RANKS[lp0.rank] + (lp0.claim && lp0.claim[0] ? glyph(lp0.claim[0]) : '') : 'mixed') + ' ×' + lp0.count + '</span>';
+    }
+    $('pileArea').innerHTML = '<div class="pile-wrap">' + badge +
       '<div class="pile-card" style="transform:rotate(-5deg)"></div>' +
       '<div class="pile-card" style="transform:rotate(2deg)"></div>' +
       '<div class="pile-card" style="transform:rotate(-1deg)"></div>' +
       '<span class="pile-count">' + v.pileSize + '</span></div>';
   }
-  // declaration + next rank
+  // declaration line: the exact claimed cards, face-style minis with a gold frame
   if (v.lastPlay) {
     const lp = v.lastPlay;
-    $('declareLine').innerHTML = esc(v.players[lp.by].name) + ' declared <span class="rank">' + lp.count + ' × ' + RANK_NAMES[lp.rank] + '</span>' +
+    $('declareLine').innerHTML = esc(v.players[lp.by].name) + ' declared ' +
+      (lp.claim ? claimMinis(lp.claim) : '<span class="rank">' + lp.count + ' × ' + RANK_NAMES[lp.rank] + '</span>') +
+      (lp.four ? ' <span class="rank">FOUR OF A KIND!</span>' : '') +
       (v.pendingWin === lp.by ? ' — <span style="color:#ff9d7a">playing to WIN!</span>' : '');
   } else {
     $('declareLine').innerHTML = v.pileSize === 0 ? 'New round — <span class="rank">fresh pile</span>' : '';
@@ -901,45 +1159,50 @@ function renderGame(v){
   if (v.phase === 'over') $('nextRankLine').innerHTML = '';
   else if ((v.declarationMode || 'free') === 'sequence') {
     $('nextRankLine').innerHTML = (v.expectedRank !== null && v.expectedRank !== undefined)
-      ? 'Sequence: next declaration must be <b>' + RANK_NAMES[v.expectedRank] + '</b>' + burnedNote
+      ? 'Sequence: next claim must be <b>' + RANK_NAMES[v.expectedRank] + '</b> (any suits)' + burnedNote
       : 'Sequence: open the round with any rank' + burnedNote;
   } else if (v.phase === 'decide') {
     $('nextRankLine').innerHTML = 'Waiting for the burn / add decision…' + burnedNote;
   } else if (v.phase === 'respond') {
     $('nextRankLine').innerHTML = 'Responses in progress…' + burnedNote;
   } else {
-    $('nextRankLine').innerHTML = 'Free declaration — declare any rank' + (v.pileSize === 0 ? ' · opening needs <b>2+ cards</b>' : '') + burnedNote;
+    $('nextRankLine').innerHTML = 'Free play — claim any exact cards' + (v.pileSize === 0 ? ' · opening needs <b>2+ cards</b>' : '') + burnedNote;
   }
-  // events: latest two
-  const evs = v.log.slice(-2).map(ev => eventText(ev, v)).filter(Boolean);
-  $('eventLine').innerHTML = evs.join('<br>') || 'The game is on. Good luck!';
-  // my hand
+  // events: latest two — but only the latest while the claim builder is
+  // open, so the taller bottom bar never covers the table's last line
+  const panelWillOpen = (v.phase === 'play' && v.turn === me) || (v.phase === 'respond' && v.responder === me && !!v.canOverPlay);
+  const evs = v.log.slice(panelWillOpen ? -1 : -2).map(ev => eventText(ev, v)).filter(Boolean);
+  $('eventLine').innerHTML = evs.join('<br>') ||
+    (v.players.length ? esc(v.players[v.turn].name) + ' was picked at random to start. The game is on!' : 'The game is on. Good luck!');
+  // my hand — selectable on my play turn, and on my response when playing over is legal
   const myTurn = v.phase === 'play' && v.turn === me;
+  const canOver = v.phase === 'respond' && v.responder === me && !!v.canOverPlay;
+  const canSelect = myTurn || canOver;
   const myHand = (v.players[me] && v.players[me].hand) || [];
-  selected.forEach(c => { if (!myHand.includes(c)) selected.delete(c); });
+  if (selCards.some(c => !myHand.includes(c))) { selCards = selCards.filter(c => myHand.includes(c)); resetClaimFromSelection(forcedRankOf(v)); }
   $('myHand').innerHTML = '<div class="handRow">' + myHand.map(c => {
     const p = parseCard(c);
-    return '<button class="pcard' + (isRed(c) ? ' red' : '') + (selected.has(c) ? ' sel' : '') + '" data-card="' + c + '"' + (myTurn ? '' : ' disabled') + '>' +
-      '<span class="r">' + RANKS[p.rank] + '</span><span class="s">' + glyph(c) + '</span><span class="big">' + glyph(c) + '</span></button>';
+    return '<button class="pcard' + (isRed(c) ? ' red' : '') + (selCards.includes(c) ? ' sel' : '') + '" data-card="' + c + '"' + (canSelect ? '' : ' disabled') + '>' +
+      '<span class="r">' + RANKS[p.rank] + '</span><span class="s">' + glyph(c) + '</span>' +
+      '<span class="big">' + glyph(c) + '</span>' +
+      '<span class="br"><span>' + RANKS[p.rank] + '</span><span>' + glyph(c) + '</span></span></button>';
   }).join('') + '</div>';
   $('myHand').querySelectorAll('.pcard').forEach(el => el.addEventListener('click', () => {
     const c = el.dataset.card;
-    if (selected.has(c)) selected.delete(c);
-    else { if (selected.size >= 4) { toast('You can play at most 4 cards.'); return; } selected.add(c); sfx.select(); }
-    // If all selected cards share one rank, pre-pick it as the declaration
-    // (the player can still change it — that is the bluff).
-    if (selected.size > 0) {
-      const rs = Array.from(selected).map(x => parseCard(x).rank);
-      if (rs.every(r => r === rs[0])) selectedRank = rs[0];
-    }
+    const i = selCards.indexOf(c);
+    if (i >= 0) selCards.splice(i, 1);
+    else { if (selCards.length >= 4) { toast('You can play at most 4 cards.'); return; } selCards.push(c); sfx.select(); }
+    resetClaimFromSelection(forcedRankOf(view));
     renderGame(view);
   }));
   // banner + actions
-  const banner = $('turnBanner'), bar = $('actionBar');
-  bar.innerHTML = '';
+  const banner = $('turnBanner'), bar = $('actionBar'), hint = $('actionHint');
+  bar.innerHTML = ''; hint.textContent = '';
   banner.className = 'turn-banner';
+  // (the table compacts itself while the claim builder is open — see below)
   if (v.phase === 'over') {
     $('declPanel').classList.add('hidden');
+    $('felt').classList.remove('compact');
     banner.textContent = 'Game over';
     if (!gameOverShown) { gameOverShown = true; setTimeout(showWinner, 650); }
     return;
@@ -947,40 +1210,20 @@ function renderGame(v){
   if (v.phase === 'play') {
     if (myTurn) {
       banner.className = 'turn-banner mine';
-      const key = v.moveNo + '|' + v.turn + '|' + v.round;
-      const forced = (v.declarationMode === 'sequence' && v.expectedRank !== null && v.expectedRank !== undefined) ? v.expectedRank : null;
-      if (key !== turnKey) { turnKey = key; if (forced !== null) selectedRank = forced; }
-      if (forced !== null) selectedRank = forced;
       banner.innerHTML = v.pileSize === 0
         ? 'Your turn — opening play: select at least ' + (v.minPlay || 2) + ' cards'
-        : 'Your turn — select cards to play';
-      // Declaration panel: what you selected vs what you declare.
+        : 'Your turn — select cards, then set your claim';
       $('declPanel').classList.remove('hidden');
-      const selCards = Array.from(selected);
-      const selText = selCards.length
-        ? 'Your cards: <b>' + selCards.map(c => RANKS[parseCard(c).rank] + glyph(c)).join(' ') + '</b> (' + selCards.length + ' selected)'
-        : 'Tap cards in your hand to select them.';
-      if (forced !== null) {
-        $('rankGrid').classList.add('hidden');
-        $('selInfo').innerHTML = selText + '<br>Sequence rules: you must declare <b>' + RANK_NAMES[forced] + '</b>.';
-      } else {
-        $('rankGrid').classList.remove('hidden');
-        $('selInfo').innerHTML = selText + (selCards.length
-          ? ' &nbsp;·&nbsp; Declare as: <b>' + (selectedRank !== null ? RANK_NAMES[selectedRank] : '— pick a rank below —') + '</b>'
-          : '');
-        $('rankGrid').querySelectorAll('.rankChip').forEach(ch => {
-          ch.classList.toggle('on', Number(ch.dataset.rank) === selectedRank);
-        });
-      }
-      const n = selected.size;
+      paintClaimPanel(v, false);
+      const n = selCards.length;
       const btn = document.createElement('button');
       btn.className = 'btn big';
       btn.textContent = !n ? 'Select cards to play'
-        : selectedRank === null ? 'Pick a declaration rank'
-        : 'Play ' + n + ' card' + (n === 1 ? '' : 's') + ' as ' + RANK_NAMES[selectedRank];
-      btn.disabled = !(n >= (v.minPlay || 1) && n <= 4 && selectedRank !== null);
+        : 'Play ' + n + ' card' + (n === 1 ? '' : 's') + ' as ' + claimText();
+      btn.disabled = !(n >= (v.minPlay || 1) && n <= 4);
       btn.addEventListener('click', doPlay);
       bar.appendChild(btn);
+      hint.textContent = 'The claim is what everyone else sees — your real cards stay hidden unless someone CHECKs.';
     } else {
       $('declPanel').classList.add('hidden');
       banner.textContent = 'Waiting for ' + v.players[v.turn].name + '…';
@@ -1001,13 +1244,14 @@ function renderGame(v){
       banner.textContent = 'Waiting for ' + v.players[v.decisionFor].name + ' to burn the pile or add more…';
     }
   } else if (v.phase === 'respond') {
-    $('declPanel').classList.add('hidden');
     const lp = v.lastPlay;
     if (v.responder === me) {
       banner.className = 'turn-banner mine';
-      banner.innerHTML = lp.four
-        ? 'FOUR OF A KIND by ' + esc(v.players[lp.by].name) + '! CHECK it — or PASS and the pile burns if everyone passes'
-        : 'Your call on ' + esc(v.players[lp.by].name) + '’s ' + lp.count + ' × ' + RANK_NAMES[lp.rank] + ':';
+      banner.innerHTML = v.pendingWin === lp.by
+        ? esc(v.players[lp.by].name) + ' is playing to WIN — CHECK the claim or PASS and they take the game!'
+        : lp.four
+          ? 'FOUR OF A KIND by ' + esc(v.players[lp.by].name) + '! CHECK it — or PASS, and if everyone passes the pile BURNS'
+          : 'Your call on ' + esc(v.players[lp.by].name) + '’s claim:';
       const chk = document.createElement('button');
       chk.className = 'btn danger'; chk.textContent = 'CHECK (challenge)';
       chk.addEventListener('click', () => doRespond('check'));
@@ -1015,10 +1259,31 @@ function renderGame(v){
       pas.className = 'btn secondary'; pas.textContent = 'PASS';
       pas.addEventListener('click', () => doRespond('pass'));
       bar.appendChild(chk); bar.appendChild(pas);
+      if (canOver) {
+        $('declPanel').classList.remove('hidden');
+        paintClaimPanel(v, true);
+        if (selCards.length) {
+          const ob = document.createElement('button');
+          ob.className = 'btn';
+          ob.textContent = 'Play ' + selCards.length + ' over as ' + claimText();
+          ob.addEventListener('click', doOverPlay);
+          bar.appendChild(ob);
+        }
+        hint.textContent = lp.four
+          ? 'Four of a kind claimed (all four suits of one rank). If everyone just passes, the whole pile burns. CHECK if you doubt it — and remember: if the claim names a card sitting in YOUR hand, it is a proven bluff.'
+          : 'CHECK if you think the exact claim is false — suits count! PASS to let it go. Or select cards in your hand to PLAY OVER the claim instead.';
+      } else {
+        $('declPanel').classList.add('hidden');
+        hint.textContent = v.pendingWin === lp.by
+          ? 'A final play cannot be played over — it must be CHECKed or PASSed.'
+          : 'CHECK challenges the exact claimed cards (rank AND suit). Whoever is wrong takes the whole pile.';
+      }
     } else {
-      banner.textContent = 'Waiting for ' + v.players[v.responder].name + ' to CHECK or PASS…';
+      $('declPanel').classList.add('hidden');
+      banner.textContent = 'Waiting for ' + v.players[v.responder].name + ' to respond…';
     }
   }
+  $('felt').classList.toggle('compact', !$('declPanel').classList.contains('hidden'));
 }
 function showWinner(){
   const v = view; if (!v || v.winner === null) return;
@@ -1033,15 +1298,27 @@ function showWinner(){
 
 /* ================= actions ================= */
 function doPlay(){
-  const cards = Array.from(selected);
-  if (selectedRank === null) { toast('Pick the rank you want to declare first.'); return; }
+  const cards = selCards.slice();
+  const claim = claimSel.slice();
   if (mode === 'bots') {
-    try { BluffEngine.applyPlay(local.state, 0, cards, selectedRank); }
+    try { BluffEngine.applyPlay(local.state, 0, cards, claim); }
     catch (e) { toast(friendlyErr(e)); return; }
-    selected.clear(); selectedRank = null; sfx.place(); driveBots();
+    selCards = []; claimSel = []; sfx.place(); driveBots();
   } else {
-    onlineSend({ type: 'play', cards, declaredRank: selectedRank });
-    selected.clear(); selectedRank = null;
+    onlineSend({ type: 'play', cards, claim });
+    selCards = []; claimSel = [];
+  }
+}
+function doOverPlay(){
+  const cards = selCards.slice();
+  const claim = claimSel.slice();
+  if (mode === 'bots') {
+    try { BluffEngine.applyOverPlay(local.state, 0, cards, claim); }
+    catch (e) { toast(friendlyErr(e)); return; }
+    selCards = []; claimSel = []; sfx.place(); driveBots();
+  } else {
+    onlineSend({ type: 'overPlay', cards, claim });
+    selCards = []; claimSel = [];
   }
 }
 function doDecide(choice){
@@ -1076,7 +1353,10 @@ function startBotGame(){
   localAvatars = [settings.avatar];
   for (let i = 0; i < botCount; i++) localAvatars.push(BOT_AVATARS[i % BOT_AVATARS.length]);
   local = { state: BluffEngine.newGame(defs, { declarationMode: settings.declMode || 'free' }) };
-  mode = 'bots'; gameOverShown = false; lastEventSig = ''; selected.clear(); selectedRank = null; turnKey = '';
+  mode = 'bots'; gameOverShown = false; lastEventSig = ''; selCards = []; claimSel = []; activeSlot = 0; uiCtx = '';
+  clearLocalSave();
+  $('chatBtn').classList.add('hidden'); $('saveExitBtn').classList.add('hidden'); $('voiceBar').classList.add('hidden');
+  $('chatPanel').classList.add('hidden');
   $('roomChip').textContent = 'vs Bots · ' + botDiff + ' · ' + ((settings.declMode || 'free') === 'sequence' ? 'Sequence' : 'Free bluff');
   showScreen('game');
   driveBots();
@@ -1086,6 +1366,7 @@ function driveBots(){
   if (mode !== 'bots' || !local) return;
   const s = local.state;
   renderGame(BluffEngine.publicView(s, 0));
+  saveLocalGame();
   if (s.phase === 'over') return;
   const actor = s.phase === 'play' ? s.turn : s.phase === 'decide' ? s.decisionFor : BluffEngine.currentResponder(s);
   if (actor === null || actor === 0) return;
@@ -1096,12 +1377,14 @@ function driveBots(){
       if (st.phase === 'play' && st.turn !== 0) {
         const v = BluffEngine.publicView(st, st.turn);
         const bp = BluffEngine.botPlay(v, st.turn);
-        BluffEngine.applyPlay(st, st.turn, bp.cards, bp.rank);
+        BluffEngine.applyPlay(st, st.turn, bp.cards, bp.claim);
       } else if (st.phase === 'respond') {
         const r = BluffEngine.currentResponder(st);
         if (r !== null && r !== 0) {
           const v = BluffEngine.publicView(st, r);
-          BluffEngine.applyRespond(st, r, BluffEngine.botRespond(v, r));
+          const over = BluffEngine.botOverPlay(v, r);
+          if (over) BluffEngine.applyOverPlay(st, r, over.cards, over.claim);
+          else BluffEngine.applyRespond(st, r, BluffEngine.botRespond(v, r));
         }
       } else if (st.phase === 'decide' && st.decisionFor !== 0) {
         const v = BluffEngine.publicView(st, st.decisionFor);
@@ -1194,6 +1477,20 @@ function onServerMessage(msg){
     }
     return;
   }
+  if (msg.type === 'chat') { addChatMsg(msg); return; }
+  if (msg.type === 'voiceMembers') {
+    voice.members = new Set(msg.members);
+    if (voice.joined) msg.members.forEach(i => { if (i !== online.myIdx) ensurePeer(i, true); });
+    paintVoiceStatus();
+    return;
+  }
+  if (msg.type === 'voice') {
+    if (msg.action === 'join') voice.members.add(msg.idx);
+    else { voice.members.delete(msg.idx); closePeer(msg.idx); }
+    paintVoiceStatus();
+    return;
+  }
+  if (msg.type === 'rtc') { onRtc(msg.from, msg.data); return; }
   if (msg.type === 'joined') {
     online.roomCode = msg.code; online.myIdx = msg.idx;
     online.playerToken = msg.token; online.isHost = msg.isHost;
@@ -1212,6 +1509,7 @@ function onServerMessage(msg){
   if (msg.type === 'view') {
     hideWait();
     online.started = true;
+    $('chatBtn').classList.remove('hidden'); $('saveExitBtn').classList.remove('hidden'); $('voiceBar').classList.remove('hidden');
     $('winnerModal').classList.add('hidden');
     if (view && view.phase === 'over' && msg.view.phase !== 'over') gameOverShown = false;
     $('roomChip').textContent = 'Room ' + online.roomCode;
@@ -1232,12 +1530,11 @@ function renderLobby(msg){
   $('waitHostNote').classList.toggle('hidden', msg.youAreHost);
   const n = msg.players.length;
   $('lobbyStatus').textContent =
-    n <= 1 ? 'Waiting for players — share the invite link to bring friends in. (' + n + '/6 joined, 3 needed to start)'
-    : n === 2 ? 'Waiting for at least one more player. Share the room link to invite a friend. (2/6 joined)'
-    : 'Ready! ' + n + ' players in the room (max 6). The host can start whenever ready.';
+    n <= 1 ? 'Waiting for at least one more player — share the invite link. (' + n + '/6 joined, 2 needed to start)'
+    : n + ' of 6 players joined — the host can start the game now! More friends can still join before it starts.';
   if (msg.declarationMode) $('lobbyModeNote').textContent = 'Declaration style: ' + (msg.declarationMode === 'sequence' ? 'Sequence' : 'Free bluff') + '. Friends open the link, type their name, and tap Join. If the link opens inside an app and looks stuck, open it in Chrome or Safari instead.';
-  $('startGameBtn').disabled = n < 3;
-  $('startGameBtn').textContent = n < 3 ? 'Waiting for players (' + n + '/3 minimum)' : 'Start game (' + n + ' players)';
+  $('startGameBtn').disabled = n < 2;
+  $('startGameBtn').textContent = n < 2 ? 'Waiting for players (' + n + '/2 minimum)' : 'Start game (' + n + ' players)';
 }
 function inviteLink(){
   return location.origin + location.pathname + '?room=' + (online.roomCode || '');
@@ -1259,11 +1556,168 @@ function joinRoom(code, token){
   connectOnline(() => onlineSend({ type: 'join', code, name: name || 'Player', token: token || undefined, avatar: settings.avatar }));
 }
 function leaveOnline(silent){
+  leaveVoice();
   try { if (online.ws) { onlineSend({ type: 'leave' }); online.ws.close(); } } catch (e) {}
   online.ws = null; online.roomCode = null; online.myIdx = null; online.started = false; online.everConnected = false;
   lastLobbyCount = 0;
   clearSession();
+  $('chatBtn').classList.add('hidden'); $('saveExitBtn').classList.add('hidden'); $('voiceBar').classList.add('hidden');
+  $('chatPanel').classList.add('hidden');
   if (!silent) { mode = null; showScreen('home'); }
+}
+
+/* ================= text chat (online) ================= */
+let chatUnread = 0;
+function paintChatUnread(){
+  const d = $('chatUnread');
+  d.textContent = chatUnread;
+  d.classList.toggle('show', chatUnread > 0);
+}
+function addChatMsg(m){
+  const box = $('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'chatMsg' + (m.idx === online.myIdx ? ' mine' : '');
+  const who = document.createElement('span');
+  who.className = 'who';
+  who.textContent = m.idx === online.myIdx ? 'You' : (m.name || 'Player');
+  div.appendChild(who);
+  div.appendChild(document.createTextNode(m.text));
+  box.appendChild(div);
+  while (box.children.length > 80) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+  if ($('chatPanel').classList.contains('hidden') && !$('gameWrap').classList.contains('hidden')) { chatUnread++; paintChatUnread(); }
+}
+function sendChat(){
+  const t = ($('chatInput').value || '').trim();
+  if (!t) return;
+  onlineSend({ type: 'chat', text: t });
+  $('chatInput').value = '';
+}
+
+/* ================= voice chat (WebRTC, peer to peer) ================= */
+const voice = { joined: false, muted: false, stream: null, pcs: {}, members: new Set(), pendingIce: {} };
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+function voiceSend(to, data){ onlineSend({ type: 'rtc', to, data }); }
+function ensurePeer(idx, initiator){
+  if (voice.pcs[idx]) return voice.pcs[idx];
+  const pc = new RTCPeerConnection(RTC_CFG);
+  voice.pcs[idx] = pc;
+  if (voice.stream) voice.stream.getTracks().forEach(t => pc.addTrack(t, voice.stream));
+  pc.onicecandidate = (e) => { if (e.candidate) voiceSend(idx, { kind: 'ice', candidate: e.candidate }); };
+  pc.ontrack = (e) => {
+    let a = document.getElementById('voice-audio-' + idx);
+    if (!a) { a = document.createElement('audio'); a.id = 'voice-audio-' + idx; a.autoplay = true; $('voiceAudios').appendChild(a); }
+    a.srcObject = e.streams[0];
+  };
+  pc.onconnectionstatechange = () => paintVoiceStatus();
+  if (initiator) pc.onnegotiationneeded = async () => {
+    try { const off = await pc.createOffer(); await pc.setLocalDescription(off); voiceSend(idx, { kind: 'offer', sdp: pc.localDescription }); } catch (e) {}
+  };
+  return pc;
+}
+function flushIce(idx, pc){
+  const q = voice.pendingIce[idx] || [];
+  q.forEach(c => pc.addIceCandidate(c).catch(() => {}));
+  voice.pendingIce[idx] = [];
+}
+async function onRtc(from, data){
+  if (!voice.joined || !data) return;
+  const pc = ensurePeer(from, false);
+  try {
+    if (data.kind === 'offer') {
+      await pc.setRemoteDescription(data.sdp);
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      voiceSend(from, { kind: 'answer', sdp: pc.localDescription });
+      flushIce(from, pc);
+    } else if (data.kind === 'answer') {
+      await pc.setRemoteDescription(data.sdp);
+      flushIce(from, pc);
+    } else if (data.kind === 'ice') {
+      if (pc.remoteDescription) await pc.addIceCandidate(data.candidate);
+      else (voice.pendingIce[from] = voice.pendingIce[from] || []).push(data.candidate);
+    }
+  } catch (e) { /* a peer leaving mid-handshake lands here — ignore */ }
+}
+function closePeer(idx){
+  const pc = voice.pcs[idx];
+  if (pc) { try { pc.close(); } catch (e) {} delete voice.pcs[idx]; }
+  const a = document.getElementById('voice-audio-' + idx);
+  if (a) a.remove();
+}
+async function joinVoice(){
+  if (mode !== 'online') return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser does not support microphone access for voice chat.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { toast('Microphone permission was denied — voice chat needs mic access. Allow the mic in the browser prompt and try again.', 4600); return; }
+  voice.stream = stream; voice.joined = true; voice.muted = false;
+  onlineSend({ type: 'voice', action: 'join' });
+  paintVoiceStatus();
+}
+function leaveVoice(){
+  if (!voice.joined) { paintVoiceStatus(); return; }
+  try { onlineSend({ type: 'voice', action: 'leave' }); } catch (e) {}
+  Object.keys(voice.pcs).forEach(i => closePeer(Number(i)));
+  if (voice.stream) voice.stream.getTracks().forEach(t => t.stop());
+  voice.stream = null; voice.joined = false; voice.members = new Set(); voice.pendingIce = {};
+  paintVoiceStatus();
+}
+function paintVoiceStatus(){
+  const bar = $('voiceBar'); if (!bar) return;
+  const inGame = mode === 'online' && !$('gameWrap').classList.contains('hidden');
+  bar.classList.toggle('hidden', !inGame);
+  $('voiceJoinBtn').classList.toggle('hidden', voice.joined);
+  $('voiceMuteBtn').classList.toggle('hidden', !voice.joined);
+  $('voiceLeaveBtn').classList.toggle('hidden', !voice.joined);
+  $('voiceMuteBtn').textContent = voice.muted ? '🔇 Unmute' : '🎙️ Mute';
+  $('voiceMuteBtn').classList.toggle('on', voice.joined && !voice.muted);
+  if (!voice.joined) { $('voiceStatus').textContent = '🎙️ Voice chat is off — join to talk with the table.'; return; }
+  const names = [];
+  voice.members.forEach(i => {
+    if (i === online.myIdx) names.push('You');
+    else names.push(view && view.players[i] ? view.players[i].name : 'Player ' + (i + 1));
+  });
+  if (!names.length) names.push('You');
+  const connecting = Object.values(voice.pcs).some(pc => pc.connectionState !== 'connected');
+  $('voiceStatus').textContent = '🎙️ Voice on — in voice: ' + names.join(', ') + (connecting ? ' (connecting…)' : '');
+}
+
+/* ================= save / resume (bot games, on this device) ================= */
+function saveLocalGame(){
+  if (mode !== 'bots' || !local) return;
+  if (local.state.phase === 'over') { clearLocalSave(); return; }
+  try {
+    localStorage.setItem('bluff-local-save', JSON.stringify({ state: local.state, avatars: localAvatars, diff: botDiff, decl: settings.declMode || 'free', at: Date.now() }));
+  } catch (e) {}
+  paintSavedPanel();
+}
+function clearLocalSave(){
+  try { localStorage.removeItem('bluff-local-save'); } catch (e) {}
+  paintSavedPanel();
+}
+function paintSavedPanel(){
+  const panel = $('savedGamePanel'); if (!panel) return;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('bluff-local-save') || 'null'); } catch (e) {}
+  panel.classList.toggle('hidden', !s);
+  if (s && s.state) $('savedGameInfo').textContent = 'Bot game in progress — Round ' + s.state.round + ', you hold ' + (s.state.players[0] ? s.state.players[0].hand.length : 0) + ' cards. Saved ' + new Date(s.at).toLocaleTimeString() + '.';
+}
+function resumeLocalGame(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('bluff-local-save') || 'null'); } catch (e) {}
+  if (!s || !s.state) { toast('No saved game found.'); return; }
+  local = { state: s.state };
+  // JSON round-trip drops the lastPlay object link into the pile — re-link it.
+  local.state.lastPlay = local.state.pile.length ? local.state.pile[local.state.pile.length - 1] : null;
+  localAvatars = s.avatars || null;
+  botDiff = s.diff || 'medium';
+  mode = 'bots'; gameOverShown = false; lastEventSig = ''; selCards = []; claimSel = []; activeSlot = 0; uiCtx = '';
+  $('chatBtn').classList.add('hidden'); $('saveExitBtn').classList.add('hidden'); $('voiceBar').classList.add('hidden');
+  $('roomChip').textContent = 'vs Bots · ' + botDiff + ' · resumed game';
+  showScreen('game');
+  driveBots();
+  toast('Saved game resumed. Good luck!');
 }
 
 /* ================= wiring ================= */
@@ -1282,12 +1736,11 @@ $('copyCodeBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(code); toast('Room code copied: ' + code); }
   catch (e) { prompt('Copy this room code:', code); }
 });
-// Build the declaration rank chips (A..K).
+// Build the claim-editor chips: ranks (A..K) and the four suits.
 $('rankGrid').innerHTML = RANKS.map((r, i) => '<button class="rankChip" data-rank="' + i + '">' + r + '</button>').join('');
-$('rankGrid').querySelectorAll('.rankChip').forEach(ch => ch.addEventListener('click', () => {
-  selectedRank = Number(ch.dataset.rank); sfx.select();
-  if (view) renderGame(view);
-}));
+$('rankGrid').querySelectorAll('.rankChip').forEach(ch => ch.addEventListener('click', () => setSlotRank(Number(ch.dataset.rank))));
+$('suitGrid').innerHTML = BluffEngine.SUITS.map((s, i) => '<button class="suitChip' + (s === 'H' || s === 'D' ? ' red' : '') + '" data-suit="' + i + '">' + BluffEngine.SUIT_GLYPHS[s] + '</button>').join('');
+$('suitGrid').querySelectorAll('.suitChip').forEach(ch => ch.addEventListener('click', () => setSlotSuit(Number(ch.dataset.suit))));
 $('playBotsBtn').addEventListener('click', () => { ac(); startBotGame(); });
 $('createRoomBtn').addEventListener('click', () => { ac(); createRoom(); });
 $('joinRoomBtn').addEventListener('click', () => {
@@ -1341,6 +1794,45 @@ $('resumeBtn').addEventListener('click', () => {
   $('serverInput').value = bogusSavedServer(s.server) ? '' : (s.server || '');
   joinRoom(s.code, s.token);
 });
+/* chat, voice, save & exit, local resume */
+$('chatBtn').addEventListener('click', () => {
+  const p = $('chatPanel');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) { chatUnread = 0; paintChatUnread(); $('chatMsgs').scrollTop = $('chatMsgs').scrollHeight; $('chatInput').focus(); }
+});
+$('chatSendBtn').addEventListener('click', sendChat);
+$('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+$('voiceJoinBtn').addEventListener('click', () => { ac(); joinVoice(); });
+$('voiceMuteBtn').addEventListener('click', () => {
+  if (!voice.stream) return;
+  voice.muted = !voice.muted;
+  voice.stream.getAudioTracks().forEach(t => { t.enabled = !voice.muted; });
+  paintVoiceStatus();
+});
+$('voiceLeaveBtn').addEventListener('click', leaveVoice);
+$('saveExitBtn').addEventListener('click', () => {
+  if (mode === 'online') {
+    // Save & Exit: close the socket WITHOUT a 'leave' — the server keeps
+    // the seat (marked away) and the saved session rejoins this room.
+    leaveVoice();
+    try { online.ws && online.ws.close(); } catch (e) {}
+    online.ws = null; online.started = false;
+    mode = null;
+    $('chatBtn').classList.add('hidden'); $('saveExitBtn').classList.add('hidden'); $('voiceBar').classList.add('hidden');
+    $('chatPanel').classList.add('hidden'); $('winnerModal').classList.add('hidden');
+    showScreen('home');
+    toast('Game saved — your seat is held in room ' + (online.roomCode || '') + '. Use "Rejoin last room" on the home screen to continue.', 5200);
+  } else if (mode === 'bots') {
+    saveLocalGame();
+    clearTimeout(botTimer);
+    mode = null; local = null;
+    $('winnerModal').classList.add('hidden');
+    showScreen('home');
+    toast('Bot game saved on this device — resume it from the home screen.', 4200);
+  }
+});
+$('resumeLocalBtn').addEventListener('click', () => { ac(); resumeLocalGame(); });
+$('discardLocalBtn').addEventListener('click', () => { clearLocalSave(); toast('Saved game discarded.'); });
 $('nameInput').addEventListener('change', () => { settings.name = $('nameInput').value.trim(); saveSettings(); });
 
 /* ================= init ================= */
@@ -1371,6 +1863,7 @@ if ((settings.declMode || 'free') !== 'free') {
   $('declSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.declMode));
 }
 refreshSoundButtons();
+paintSavedPanel();
 {
   const params = new URLSearchParams(location.search);
   const room = (params.get('room') || '').toUpperCase();
