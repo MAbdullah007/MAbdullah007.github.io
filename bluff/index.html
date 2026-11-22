@@ -83,6 +83,8 @@
     border-bottom: 1px solid rgba(255,255,255,.08);
   }
   .topbar .title { font-weight: 800; font-size: 17px; margin-right: auto; }
+  .landBtn { display: none; }
+  @media (pointer: coarse) { .landBtn { display: inline-flex; } }
   .topbar .chip { font-size: 12px; background: rgba(255,255,255,.12); padding: 5px 10px; border-radius: 999px; font-weight: 700; }
   .iconbtn {
     width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.12);
@@ -455,6 +457,59 @@
     .pcard { width: 62px; height: 88px; }
     .pcard .big { font-size: 29px; }
   }
+  /* ---------- Phone landscape: short, wide stage. The table takes the
+     left ~54% and the controls become a right-hand column, so the whole
+     game is visible at once with no scrolling and nothing overlapped. -- */
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 932px) {
+    .topbar { padding: 5px 10px; }
+    .topbar .title { font-size: 15px; }
+    .topbar .chip { font-size: 11px; padding: 4px 8px; }
+    .iconbtn { width: 32px; height: 32px; font-size: 15px; }
+    #voiceBar { margin-right: 47%; }
+    #gameScreen { max-width: none; margin: 0; margin-right: 46%; padding: 0 8px 8px; }
+    .felt { margin-top: 6px; min-height: 0; padding: 8px 8px 10px; border-radius: 16px; }
+    .felt.oc3, .felt.oc4, .felt.oc5 { min-height: 0; }
+    .center-area { padding-top: 78px; }
+    .felt.oc1 .center-area { padding-top: 78px; }
+    .felt.oc2 .center-area { padding-top: 54px; }
+    .opp { width: 78px; padding: 5px 4px 4px; border-radius: 11px; }
+    .opp .avatar { width: 30px; height: 30px; font-size: 12px; margin-bottom: 2px; }
+    .opp .nm { font-size: 11px; }
+    .opp .ct { font-size: 10px; }
+    .opp .thinking { min-height: 0; font-size: 9px; }
+    .pile-wrap, .pile-empty { width: 72px; height: 74px; }
+    .claim-badge { font-size: 11px; left: -8px; top: -10px; padding: 2px 8px; }
+    .declare { font-size: 14px; min-height: 19px; }
+    .nextrank { font-size: 11.5px; }
+    .eventline { font-size: 12px; padding: 5px 9px; margin-top: 6px; min-height: 0; }
+    .mybar {
+      left: auto; width: 46%; top: 43px; bottom: 0; overflow-y: auto;
+      background: linear-gradient(180deg, rgba(5,26,17,.94), rgba(5,26,17,.985));
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    }
+    .mybar-inner { max-width: none; }
+    .turn-banner { font-size: 13.5px; margin-bottom: 3px; min-height: 0; }
+    .rxnWrap .btn { padding: 4px 10px; font-size: 12px; }
+    .hand { min-height: 66px; }
+    .handRow { padding: 5px 6px 2px; }
+    .pcard { width: 44px; height: 58px; margin-left: -13px; border-radius: 7px; }
+    .pcard .r { font-size: 13px; top: 3px; left: 5px; }
+    .pcard .s { font-size: 11px; top: 17px; left: 5px; }
+    .pcard .big { font-size: 22px; }
+    .pcard.sel { transform: translateY(-10px); }
+    .claimSlot { width: 38px; height: 46px; }
+    .claimSlot .big { font-size: 19px; }
+    .claimRow { margin-top: 3px; }
+    .rankGrid { grid-template-columns: repeat(13, 1fr); gap: 3px; margin-top: 5px; }
+    .rankChip { padding: 5px 0; font-size: 12px; }
+    .suitGrid { gap: 4px; margin-top: 3px; }
+    .suitChip { padding: 2px 0; font-size: 15px; }
+    .claimHint, .actionHint { font-size: 10.5px; line-height: 1.3; margin-top: 4px; min-height: 0; }
+    .selInfo { font-size: 12px; min-height: 0; }
+    .actions { margin-top: 5px; }
+    .actions .btn { padding: 9px 6px; font-size: 14px; }
+    .chatPanel { left: auto; width: min(440px, 94vw); max-height: 94vh; }
+  }
 </style>
 </head>
 <body>
@@ -579,6 +634,7 @@
     <button class="iconbtn hidden" id="chatBtn" title="Room chat" style="position:relative">💬<span class="unreadDot" id="chatUnread"></span></button>
     <button class="iconbtn" id="soundBtnGame" title="Sound on/off">♪</button>
     <button class="iconbtn" id="helpBtnGame" title="How to play">?</button>
+    <button class="iconbtn landBtn" id="landBtn" title="Landscape view">⛶</button>
     <button class="iconbtn hidden" id="saveExitBtn" title="Save & exit — your seat is held, rejoin any time">💾</button>
     <button class="iconbtn" id="leaveGameBtn" title="Leave for good">✕</button>
   </div>
@@ -1359,6 +1415,7 @@ function startBotGame(){
   $('chatPanel').classList.add('hidden');
   $('roomChip').textContent = 'vs Bots · ' + botDiff + ' · ' + ((settings.declMode || 'free') === 'sequence' ? 'Sequence' : 'Free bluff');
   showScreen('game');
+  enterLandscape();
   driveBots();
 }
 function driveBots(){
@@ -1514,6 +1571,7 @@ function onServerMessage(msg){
     if (view && view.phase === 'over' && msg.view.phase !== 'over') gameOverShown = false;
     $('roomChip').textContent = 'Room ' + online.roomCode;
     showScreen('game');
+    maybeLandHint();
     renderGame(msg.view);
     return;
   }
@@ -1556,6 +1614,7 @@ function joinRoom(code, token){
   connectOnline(() => onlineSend({ type: 'join', code, name: name || 'Player', token: token || undefined, avatar: settings.avatar }));
 }
 function leaveOnline(silent){
+  exitLandscape();
   leaveVoice();
   try { if (online.ws) { onlineSend({ type: 'leave' }); online.ws.close(); } } catch (e) {}
   online.ws = null; online.roomCode = null; online.myIdx = null; online.started = false; online.everConnected = false;
@@ -1683,6 +1742,30 @@ function paintVoiceStatus(){
   $('voiceStatus').textContent = '🎙️ Voice on — in voice: ' + names.join(', ') + (connecting ? ' (connecting…)' : '');
 }
 
+/* ================= landscape on phones ================= */
+function isTouchSmall(){
+  return window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) <= 560;
+}
+async function enterLandscape(){
+  if (!isTouchSmall()) return;
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+    if (window.screen && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+  } catch (e) { /* iOS or a blocked request: rotating the phone still gets the landscape layout */ }
+}
+function exitLandscape(){
+  try { if (window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+let landHintShown = false;
+function maybeLandHint(){
+  if (landHintShown || !isTouchSmall()) return;
+  if (window.matchMedia('(orientation: portrait)').matches) {
+    landHintShown = true;
+    toast('Tip: tap the ⛶ button (top right) for a wide landscape view.', 4200);
+  }
+}
+
 /* ================= save / resume (bot games, on this device) ================= */
 function saveLocalGame(){
   if (mode !== 'bots' || !local) return;
@@ -1760,6 +1843,7 @@ $('leaveLobbyBtn').addEventListener('click', () => leaveOnline(false));
 $('leaveGameBtn').addEventListener('click', () => {
   if (view && view.phase !== 'over' && !confirm('Leave this game?')) return;
   clearTimeout(botTimer);
+  exitLandscape();
   if (mode === 'online') leaveOnline(false); else { mode = null; local = null; showScreen('home'); }
   $('winnerModal').classList.add('hidden');
 });
@@ -1777,15 +1861,18 @@ $('fbBtn').addEventListener('click', () => {
   window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(inviteLink()), '_blank', 'width=600,height=500');
 });
 $('addBotBtn').addEventListener('click', () => onlineSend({ type: 'addBot', difficulty: $('addBotDiff').value }));
-$('startGameBtn').addEventListener('click', () => onlineSend({ type: 'start' }));
+$('startGameBtn').addEventListener('click', () => { enterLandscape(); onlineSend({ type: 'start' }); });
+$('landBtn').addEventListener('click', () => { if (document.fullscreenElement) exitLandscape(); else enterLandscape(); });
+$('chatClose').addEventListener('click', () => $('chatPanel').classList.add('hidden'));
 $('playAgainBtn').addEventListener('click', () => {
   $('winnerModal').classList.add('hidden'); gameOverShown = false;
   if (mode === 'bots') startBotGame();
-  else if (mode === 'online') onlineSend({ type: 'rematch' });
+  else if (mode === 'online') { enterLandscape(); onlineSend({ type: 'rematch' }); }
 });
 $('winnerLobbyBtn').addEventListener('click', () => {
   $('winnerModal').classList.add('hidden');
   clearTimeout(botTimer);
+  exitLandscape();
   if (mode === 'online') leaveOnline(false); else { mode = null; local = null; showScreen('home'); }
 });
 $('resumeBtn').addEventListener('click', () => {
@@ -1811,6 +1898,7 @@ $('voiceMuteBtn').addEventListener('click', () => {
 });
 $('voiceLeaveBtn').addEventListener('click', leaveVoice);
 $('saveExitBtn').addEventListener('click', () => {
+  exitLandscape();
   if (mode === 'online') {
     // Save & Exit: close the socket WITHOUT a 'leave' — the server keeps
     // the seat (marked away) and the saved session rejoins this room.
