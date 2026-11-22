@@ -445,13 +445,46 @@
     if (state.log.length > 200) state.log.splice(0, state.log.length - 200);
   }
 
+  /* Identity-based card accounting. Every card is a unique id (rank+suit,
+   * e.g. '7H'); this checks the ACTUAL identities in every location —
+   * hands + active pile + burned + undealt (this game deals all 52, so
+   * undealt is normally empty) — never just the visible counts. A state
+   * with 52 cards but one duplicated and one missing FAILS here.
+   * state.revealedCards is deliberately NOT a location: it is public
+   * knowledge metadata about cards that live in a hand or the pile. */
+  function validateCardIntegrity(state) {
+    const counts = new Map();
+    const invalid = [];
+    const hands = {};
+    let pile = 0, total = 0;
+    const note = (id) => {
+      counts.set(id, (counts.get(id) || 0) + 1);
+      if (!DECK_SET.has(id)) invalid.push(id);
+      total++;
+    };
+    state.players.forEach((p, i) => { hands[i] = p.hand.length; p.hand.forEach(note); });
+    for (const play of state.pile) { play.cards.forEach(note); pile += play.cards.length; }
+    const burned = state.burned ? state.burned.length : 0;
+    if (state.burned) state.burned.forEach(note);
+    const undealt = state.undealt ? state.undealt.length : 0;
+    if (state.undealt) state.undealt.forEach(note);
+    const duplicates = [], missing = [];
+    for (const [id, n] of counts) if (n > 1) duplicates.push(id);
+    for (const id of DECK_SET) if (!counts.has(id)) missing.push(id);
+    const unique = counts.size;
+    const ok = total === 52 && unique === 52 && duplicates.length === 0 && missing.length === 0 && invalid.length === 0;
+    return { ok, total, unique, duplicates, missing, invalid, locations: { hands, pile, burned, undealt } };
+  }
+
   function assertConservation(state) {
-    const all = [];
-    for (const p of state.players) all.push(...p.hand);
-    for (const play of state.pile) all.push(...play.cards);
-    all.push(...state.burned);
-    if (all.length !== 52) throw err('CONSERVATION', 'Expected 52 cards, found ' + all.length);
-    if (new Set(all).size !== 52) throw err('CONSERVATION', 'Duplicate cards detected');
+    const v = validateCardIntegrity(state);
+    if (!v.ok) {
+      throw err('CONSERVATION',
+        'Card integrity failed: total=' + v.total + ' unique=' + v.unique +
+        (v.duplicates.length ? ' duplicates=' + v.duplicates.join(',') : '') +
+        (v.missing.length ? ' missing=' + v.missing.join(',') : '') +
+        (v.invalid.length ? ' invalid=' + v.invalid.join(',') : ''));
+    }
     return true;
   }
 
@@ -731,7 +764,7 @@
     newGame, sortHand, pileSize, minPlayCount, validatePlay, applyPlay,
     validateOverPlay, applyOverPlay, normalizeClaim, claimRank,
     currentResponder, validateRespond, applyRespond, validateDecision, applyDecision,
-    assertConservation, publicView,
+    assertConservation, validateCardIntegrity, publicView,
     botPlay, botRespond, botDecide, botOverPlay,
   };
 });

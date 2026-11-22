@@ -143,6 +143,13 @@ function loadSnapshot() {
       if (room.state && room.state.pile) {
         // JSON round-trip broke the object identity: re-link lastPlay.
         room.state.lastPlay = room.state.pile.length ? room.state.pile[room.state.pile.length - 1] : null;
+        // A restored game must still hold exactly the 52 unique cards;
+        // a corrupted snapshot is dropped, never played on.
+        const v = E.validateCardIntegrity(room.state);
+        if (!v.ok) {
+          console.error('CARD INTEGRITY FAILURE in snapshot for room ' + room.code + ' — room dropped:', JSON.stringify(v));
+          continue;
+        }
       }
       rooms.set(room.code, room);
     }
@@ -191,9 +198,37 @@ function voiceLeave(room, idx) {
 }
 
 /* ---------------- game flow ---------------- */
+/* Card-integrity guard: every game action runs through here. The state
+ * is snapshotted first; after the action the engine verifies the actual
+ * card IDENTITIES (hands + pile + burned + undealt = the 52 unique
+ * cards). If validation fails, the pre-action state is restored, the
+ * failure is logged with the exact duplicates/missing cards, and the
+ * corrupted state never reaches the players. */
+function guardedApply(room, fn) {
+  const before = JSON.stringify(room.state);
+  const result = fn();
+  const v = E.validateCardIntegrity(room.state);
+  if (!v.ok) {
+    console.error('CARD INTEGRITY FAILURE in room ' + room.code + ' — action rolled back:', JSON.stringify(v));
+    room.state = JSON.parse(before);
+    if (room.state && room.state.pile)
+      room.state.lastPlay = room.state.pile.length ? room.state.pile[room.state.pile.length - 1] : null;
+    return { ok: false, integrity: v };
+  }
+  return { ok: true, result };
+}
+
 function startGame(room) {
   const defs = room.seats.map(s => ({ name: s.name, isBot: s.isBot, difficulty: s.difficulty }));
   room.state = E.newGame(defs, { declarationMode: room.declarationMode });
+  const v = E.validateCardIntegrity(room.state);
+  if (!v.ok) { // a fresh deal must always be perfect; refuse to start otherwise
+    console.error('CARD INTEGRITY FAILURE on new game in room ' + room.code + ':', JSON.stringify(v));
+    room.state = null; room.started = false;
+    for (const s of room.seats) if (!s.isBot) sendError(s, 'The game could not start. Please try again.');
+    broadcastLobby(room);
+    return;
+  }
   room.started = true;
   room.lastActivity = Date.now();
   broadcastViews(room);
@@ -226,19 +261,25 @@ function schedule(room) {
 function botAct(room, idx) {
   const s = room.state;
   if (!s || s.phase === 'over') return;
+  let acted = false, g;
   try {
-    if (s.phase === 'play' && s.turn === idx) {
-      const bp = E.botPlay(E.publicView(s, idx), idx);
-      E.applyPlay(s, idx, bp.cards, bp.claim);
-    } else if (s.phase === 'respond' && E.currentResponder(s) === idx) {
-      const v = E.publicView(s, idx);
-      const over = E.botOverPlay(v, idx);
-      if (over) E.applyOverPlay(s, idx, over.cards, over.claim);
-      else E.applyRespond(s, idx, E.botRespond(v, idx));
-    } else if (s.phase === 'decide' && s.decisionFor === idx) {
-      E.applyDecision(s, idx, E.botDecide(E.publicView(s, idx), idx));
-    } else return;
+    g = guardedApply(room, () => {
+      if (s.phase === 'play' && s.turn === idx) {
+        const bp = E.botPlay(E.publicView(s, idx), idx);
+        E.applyPlay(s, idx, bp.cards, bp.claim); acted = true;
+      } else if (s.phase === 'respond' && E.currentResponder(s) === idx) {
+        const v = E.publicView(s, idx);
+        const over = E.botOverPlay(v, idx);
+        if (over) E.applyOverPlay(s, idx, over.cards, over.claim);
+        else E.applyRespond(s, idx, E.botRespond(v, idx));
+        acted = true;
+      } else if (s.phase === 'decide' && s.decisionFor === idx) {
+        E.applyDecision(s, idx, E.botDecide(E.publicView(s, idx), idx)); acted = true;
+      }
+    });
   } catch (e) { console.error('bot error', e); return; }
+  if (!acted) return;
+  if (!g.ok) { broadcastViews(room); schedule(room); return; }
   room.lastActivity = Date.now();
   broadcastViews(room);
   schedule(room);
@@ -247,19 +288,24 @@ function autoAct(room, idx) {
   const s = room.state;
   if (!s || s.phase === 'over') return;
   const seat = room.seats[idx];
+  let acted = false, g;
   try {
-    if (s.phase === 'respond' && E.currentResponder(s) === idx) {
-      E.applyRespond(s, idx, 'pass'); // stalled response = pass
-    } else if (s.phase === 'decide' && s.decisionFor === idx) {
-      E.applyDecision(s, idx, 'burn'); // stalled decision = burn the pile (safe default)
-    } else if (s.phase === 'play' && s.turn === idx) {
-      // Stalled turn: play a simple legal move for them (easy-bot logic).
-      const v = E.publicView(s, idx);
-      const saved = v.players[idx].difficulty; v.players[idx].difficulty = 'easy';
-      const bp = E.botPlay(v, idx); v.players[idx].difficulty = saved;
-      E.applyPlay(s, idx, bp.cards, bp.claim);
-    } else return;
+    g = guardedApply(room, () => {
+      if (s.phase === 'respond' && E.currentResponder(s) === idx) {
+        E.applyRespond(s, idx, 'pass'); acted = true; // stalled response = pass
+      } else if (s.phase === 'decide' && s.decisionFor === idx) {
+        E.applyDecision(s, idx, 'burn'); acted = true; // stalled decision = burn the pile (safe default)
+      } else if (s.phase === 'play' && s.turn === idx) {
+        // Stalled turn: play a simple legal move for them (easy-bot logic).
+        const v = E.publicView(s, idx);
+        const saved = v.players[idx].difficulty; v.players[idx].difficulty = 'easy';
+        const bp = E.botPlay(v, idx); v.players[idx].difficulty = saved;
+        E.applyPlay(s, idx, bp.cards, bp.claim); acted = true;
+      }
+    });
   } catch (e) { console.error('auto-act error', e); return; }
+  if (!acted) return;
+  if (!g.ok) { broadcastViews(room); schedule(room); return; }
   if (seat) send(seat, { type: 'error', message: 'You were away, so the game moved for you.' });
   broadcastViews(room);
   schedule(room);
@@ -373,8 +419,10 @@ wss.on('connection', (ws) => {
           // number is still accepted and expanded by the engine.
           const claimArg = Array.isArray(m.claim) ? m.claim.slice(0, 4)
             : (Number.isInteger(m.declaredRank) ? m.declaredRank : -1);
-          try { E.applyPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg); }
+          let gPlay;
+          try { gPlay = guardedApply(room, () => E.applyPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg)); }
           catch (e) { return sendError(seat, friendlyErr(e)); }
+          if (!gPlay.ok) { broadcastViews(room); return sendError(seat, 'Something went wrong. That move was not played.'); }
           room.lastActivity = Date.now();
           broadcastViews(room); schedule(room);
           break;
@@ -386,8 +434,10 @@ wss.on('connection', (ws) => {
           const idx = seatIdx(room, seat);
           const claimArg = Array.isArray(m.claim) ? m.claim.slice(0, 4)
             : (Number.isInteger(m.declaredRank) ? m.declaredRank : -1);
-          try { E.applyOverPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg); }
+          let gOver;
+          try { gOver = guardedApply(room, () => E.applyOverPlay(room.state, idx, Array.isArray(m.cards) ? m.cards.slice(0, 4) : [], claimArg)); }
           catch (e) { return sendError(seat, friendlyErr(e)); }
+          if (!gOver.ok) { broadcastViews(room); return sendError(seat, 'Something went wrong. That move was not played.'); }
           room.lastActivity = Date.now();
           broadcastViews(room); schedule(room);
           break;
@@ -432,8 +482,10 @@ wss.on('connection', (ws) => {
           if (!room || !seat || !room.state) return;
           if (dedupe(seat, m.actionId)) return;
           const idx = seatIdx(room, seat);
-          try { E.applyDecision(room.state, idx, m.choice === 'add' ? 'add' : 'burn'); }
+          let gDec;
+          try { gDec = guardedApply(room, () => E.applyDecision(room.state, idx, m.choice === 'add' ? 'add' : 'burn')); }
           catch (e) { return sendError(seat, friendlyErr(e)); }
+          if (!gDec.ok) { broadcastViews(room); return sendError(seat, 'Something went wrong. That move was not played.'); }
           room.lastActivity = Date.now();
           broadcastViews(room); schedule(room);
           break;
@@ -442,8 +494,10 @@ wss.on('connection', (ws) => {
           if (!room || !seat || !room.state) return;
           if (dedupe(seat, m.actionId)) return;
           const idx = seatIdx(room, seat);
-          try { E.applyRespond(room.state, idx, m.action === 'check' ? 'check' : 'pass'); }
+          let gResp;
+          try { gResp = guardedApply(room, () => E.applyRespond(room.state, idx, m.action === 'check' ? 'check' : 'pass')); }
           catch (e) { return sendError(seat, friendlyErr(e)); }
+          if (!gResp.ok) { broadcastViews(room); return sendError(seat, 'Something went wrong. That move was not played.'); }
           room.lastActivity = Date.now();
           broadcastViews(room); schedule(room);
           break;
@@ -505,17 +559,17 @@ wss.on('connection', (ws) => {
 
 function friendlyErr(e) {
   const map = {
-    OPENING_MIN_TWO: 'Opening play on an empty pile needs at least 2 cards.',
+    OPENING_MIN_TWO: 'The first play needs at least 2 cards.',
     NOT_YOUR_TURN: 'It is not your turn yet.',
-    NOT_YOUR_RESPONSE: 'Wait for your turn to respond.',
+    NOT_YOUR_RESPONSE: 'It is not your turn yet.',
     CARD_NOT_IN_HAND: 'That card is not in your hand.',
     BAD_COUNT: 'You can play 1 to 4 cards.',
     DUPLICATE_CARD: 'Pick each card only once.',
-    WRONG_PHASE: 'That move is not possible right now.',
-    BAD_DECLARATION: 'That declaration is not allowed right now.',
-    BAD_CLAIM: 'Claim one exact card (rank and suit) for each card you play — the same card cannot be claimed twice.',
-    FINAL_PLAY_PENDING: 'That was a final play — CHECK it or PASS; you cannot play over it.',
-    NOT_YOUR_DECISION: 'It is not your decision to make.',
+    WRONG_PHASE: 'You cannot do that now.',
+    BAD_DECLARATION: 'You cannot say that in this round.',
+    BAD_CLAIM: 'Say one card for each card you play. You cannot say the same card twice.',
+    FINAL_PLAY_PENDING: 'Those were his last cards — you can only Check or Pass.',
+    NOT_YOUR_DECISION: 'This is not your choice.',
   };
   return map[e.code] || 'Move not allowed.';
 }
