@@ -120,6 +120,12 @@
   }
   #gameScreen .table { flex: 1; min-height: 0; }
   #gameScreen .bottom-dock { flex-shrink: 0; position: static !important; width: 100%; margin-top: 8px; }
+  .actionHint, .claimHint { display: none !important; }
+  @media (max-width: 480px) {
+    .actions .btn { padding: 10px 8px; font-size: 14px; }
+    .actions .btn .bsub { display: none; }
+    .turn-banner { font-size: 13px; padding: 6px 10px; }
+  }
   .felt {
     margin-top: 8px; border-radius: 30px; padding: 10px 8px 10px;
     background: radial-gradient(ellipse at 50% 45%, #134e38 0%, #0a3021 60%, #04160e 100%);
