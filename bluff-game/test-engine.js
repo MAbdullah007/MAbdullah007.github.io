@@ -376,8 +376,8 @@ for (let n = 2; n <= 6; n++) {
   E.applyPlay(s, 0, ['7S', '7D'], ['7H', '7D']); // right rank, WRONG suit on one card
   ok(s.lastPlay.claim.join() === '7H,7D', 'exact claim stored on the play');
   const res = E.applyRespond(s, 1, 'check');
-  ok(res.honest === false, 'right rank but wrong suit is a BLUFF under exact claims');
-  ok(s.players[0].hand.length === 3, 'wrong-suit bluffer takes the pile');
+  ok(res.honest === true, 'right rank with different suit is HONEST in Bluff');
+  ok(s.players[1].hand.length === 5, 'challenger takes the pile when rank matches');
 }
 {
   const s = rig([['7H', '7D', '3C'], ['2S', '3S', '4S']]);

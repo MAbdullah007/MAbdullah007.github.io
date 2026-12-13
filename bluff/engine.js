@@ -336,12 +336,11 @@
 
   function resolveChallenge(state, checkerIdx) {
     const play = state.lastPlay;
-    // Honesty is judged on the ACTUAL cards against the CLAIMED exact
-    // cards (rank AND suit). Plays recorded before exact claims existed
-    // (rank only) fall back to the rank comparison.
-    const honest = play.claim
-      ? sameCardSet(play.cards, play.claim)
-      : play.cards.every(c => parseCard(c).rank === play.rank);
+    // Bluff rule: honesty is judged by RANK only — suit/color does not matter.
+    const claimedRank = (play.rank !== null && play.rank !== undefined)
+      ? play.rank
+      : claimRank(play.claim);
+    const honest = claimedRank !== null && play.cards.every(c => parseCard(c).rank === claimedRank);
     const revealed = play.cards.slice();
     if (!state.revealedCards) state.revealedCards = [];
     for (const c of revealed) if (!state.revealedCards.includes(c)) state.revealedCards.push(c);
