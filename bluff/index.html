@@ -280,6 +280,13 @@
   .rankChip.on { background: linear-gradient(180deg, #f6cd63, #e5ad35); color: #231a02; border-color: #f7d774; box-shadow: 0 3px 8px rgba(242,193,78,.35); }
   .rankChip:disabled { opacity: .35; cursor: not-allowed; }
   /* ---------- claim builder (exact cards: rank + suit) ---------- */
+  #claimRow, #suitGrid { display: none !important; }
+  .rankGrid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; margin-top: 6px; }
+  @media (max-width: 640px) {
+    .rankGrid { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .table { min-height: 200px !important; padding: 10px !important; }
+    .screen { padding: 12px 10px 28px; }
+  }
   .claimRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
   .claimSlot {
     width: 44px; height: 60px; border-radius: 7px; background: linear-gradient(160deg, #ffffff, #f4f1e4);
