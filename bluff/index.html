@@ -1406,10 +1406,10 @@ function renderGame(v){
           ? esc(v.players[lp.by].name) + ' says: <b>four of a kind!</b>'
           : esc(v.players[lp.by].name) + ' says: ' + (lp.claim ? claimMinis(lp.claim) : '');
       const chk = document.createElement('button');
-      chk.className = 'btn danger'; chk.innerHTML = '<span class="blab">Check</span><span class="bsub">' + esc(v.players[lp.by].name) + ' shows cards</span>';
+      chk.className = 'btn open-btn'; chk.innerHTML = '<span class="blab">Open</span>';
       chk.addEventListener('click', () => doRespond('check'));
       const pas = document.createElement('button');
-      pas.className = 'btn secondary'; pas.innerHTML = '<span class="blab">Pass</span><span class="bsub">Skip turn</span>';
+      pas.className = 'btn pass-btn'; pas.innerHTML = '<span class="blab">Pass</span>';
       pas.addEventListener('click', () => doRespond('pass'));
       bar.appendChild(chk); bar.appendChild(pas);
       if (canOver) {
@@ -1418,12 +1418,12 @@ function renderGame(v){
         // The play-on-top option is ALWAYS visible — before, it only
         // appeared after cards were picked, so players never saw it.
         const ob = document.createElement('button');
-        ob.className = 'btn';
+        ob.className = 'btn bluff-btn';
         if (selCards.length) {
-          ob.innerHTML = '<span class="blab">Play ' + selCards.length + ' over as ' + claimText() + '</span><span class="bsub">Add to pile</span>';
+          ob.innerHTML = '<span class="blab">Bluff (' + selCards.length + ' ' + claimText() + ')</span>';
           ob.addEventListener('click', doOverPlay);
         } else {
-          ob.innerHTML = '<span class="blab">Play cards on top</span><span class="bsub">Add to pile</span>';
+          ob.innerHTML = '<span class="blab">Bluff</span>';
           ob.addEventListener('click', () => {
             overMode = true;
             toast('Pick 1–4 cards from your hand, then say what they are.');
