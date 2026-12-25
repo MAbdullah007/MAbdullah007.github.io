@@ -124,11 +124,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 @keyframes hop{to{transform:translateY(-12%)}}
 .td{display:block;width:calc(var(--u)*17);height:calc(var(--u)*17);margin-bottom:calc(var(--u)*-4.2);overflow:visible;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
 .td .ta{transition:transform .25s ease-out}
-.td .ta.l{transform-origin:24px 60px}.td .ta.r{transform-origin:76px 60px}
+.td .ta.l{transform-origin:26px 60px}.td .ta.r{transform-origin:74px 60px}
 .seat.td .ava{width:calc(var(--u)*5.8);height:calc(var(--u)*5.8);font-size:calc(var(--u)*3.3);border-width:calc(var(--u)*.45)}
 .seat.td .badge{transform:scale(.72) rotate(-10deg);left:calc(var(--u)*-2.2);bottom:calc(var(--u)*-.6)}
 .seat.td .nrow{display:flex;align-items:center;gap:3px;position:relative;z-index:1}
-.seat.td .name{margin-top:0;max-width:none;padding:calc(var(--u)*.3) calc(var(--u)*1.3);font-size:calc(var(--u)*1.8)}
+.seat.td .name{margin-top:0;max-width:none;flex:none;overflow:visible;padding:calc(var(--u)*.3) calc(var(--u)*1.3);font-size:calc(var(--u)*1.8)}
 .seat.td.turn .td{filter:drop-shadow(0 0 7px #fde047) drop-shadow(0 5px 6px rgba(0,0,0,.5))}
 .seat.td.wave .ta.r{animation:tdWave .4s ease-in-out 4 alternate}@keyframes tdWave{from{transform:rotate(40deg)}to{transform:rotate(70deg)}}
 .seat.td.throw .ta.r{animation:tdThrow .55s ease-out}@keyframes tdThrow{40%{transform:translate(-4px,-12px) rotate(-12deg)}}
@@ -255,6 +255,10 @@ body.four .card.s-C{color:#15803d}
 .claim .lbl{font-family:var(--fx);font-size:calc(var(--u)*1.8);color:#fde68a;text-shadow:0 2px 0 #7c2d12}
 .claim .big{margin:calc(var(--u)*.5) auto 0;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#fff;border:calc(var(--u)*.8) solid #dc2626;
   display:grid;place-items:center;font-family:var(--fx);font-size:calc(var(--u)*4.8);color:#1f2937;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.mcs{display:flex;justify-content:center;gap:3px;margin-top:calc(var(--u)*.6)}
+.mc{width:calc(var(--u)*4.4);height:calc(var(--u)*6);background:#fff;border-radius:calc(var(--u)*.5);border:1px solid #cbd5e1;display:grid;place-items:center;
+  font:700 calc(var(--u)*2.5)/1 var(--sharpf);color:#111;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.mcs.sm{display:inline-flex;gap:2px;margin:0;vertical-align:middle}.mcs.sm .mc{width:calc(var(--u)*2.5);height:calc(var(--u)*3.4);font-size:calc(var(--u)*1.55);border-radius:3px}
 .claim .big.q{color:#9ca3af;border-color:#9ca3af}
 .claim .lbl{display:inline-block;background:rgba(20,8,0,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:0 calc(var(--u)*1.2)}
 .claim .sub{margin-top:calc(var(--u)*.6);font-weight:900;font-size:calc(var(--u)*1.6);background:rgba(20,8,0,.72);border:2px solid rgba(255,255,255,.25);border-radius:calc(var(--u)*1);padding:calc(var(--u)*.3) calc(var(--u)*1);max-width:calc(var(--u)*20)}
@@ -310,10 +314,9 @@ body.four .card.s-C{color:#15803d}
 #layer .panel{z-index:31}
 #leavep{min-width:min(86vw,calc(var(--u)*46));padding:calc(var(--u)*2.4) calc(var(--u)*3);font-size:calc(var(--u)*2.1)}
 #leavep h3{font-size:calc(var(--u)*3);margin:calc(var(--u)*.4) 0}
-.xbtn{position:sticky;top:0;float:right;z-index:3;margin:calc(var(--u)*-.6) calc(var(--u)*-.6) calc(var(--u)*.4) calc(var(--u)*1);
-  min-width:36px;min-height:36px;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:50%;border:2px solid #fff;
-  background:linear-gradient(#f87171,#b91c1c);color:#fff;font:900 calc(var(--u)*2.4)/1 var(--fx);cursor:pointer;box-shadow:0 3px 0 #7f1d1d,0 4px 10px rgba(0,0,0,.35)}
-.xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7f1d1d}
+.xbtn{position:sticky;top:0;float:left;z-index:3;margin:0 12px 8px 0;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1.5px solid rgba(255,255,255,.28);background:#0f172a;color:#f8fafc;font:800 14px Nunito,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.xbtn:active{transform:translateY(1px)}
 #over .box{position:relative}
 #over .xbtn{position:absolute;top:calc(var(--u)*1);right:calc(var(--u)*1);float:none;margin:0}
 .confirm{text-align:center}
@@ -327,7 +330,7 @@ body.four .card.s-C{color:#15803d}
   background:rgba(13,17,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f1f5f9;display:flex;flex-direction:column;overflow:hidden;
   font-size:max(12px,calc(var(--u)*1.75));animation:slideIn .25s ease-out;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
 #menu.still{animation:none}
-#menu>.xbtn{position:absolute;top:10px;right:12px;float:none;margin:0}
+#menu>.xbtn{position:absolute;top:12px;right:14px;float:none;margin:0}
 .mhead{padding:14px 18px 8px;font:700 max(18px,calc(var(--u)*2.6)) var(--fx);color:#fde68a;letter-spacing:.5px}
 .mtabs{display:flex;gap:6px;padding:4px 12px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.08)}
 .mtab{flex:1 0 auto;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cbd5e1;font-weight:800;font-size:inherit;border:0}
@@ -439,7 +442,7 @@ body.four .card.s-C{color:#15803d}
 
   <!-- ===== HOME ===== -->
   <div id="home">
-    <div class="hmini"><button id="bProf">👤 Profile</button><button id="bPuz">🧩 Paheliyan</button></div>
+    <div class="hmini"><button id="bProf">Profile</button><button id="bPuz">Paheliyan</button></div>
     <div class="logo">BLUFF! <small id="tagline">Jhoot bolo, pakre jao, patte uthao 😂</small></div>
     <div class="hcard">
       <div class="hrow"><div class="hlbl" data-t="yourName">Aap ka naam</div><input id="nameIn" maxlength="12" placeholder="Naam likho"></div>
@@ -618,12 +621,13 @@ if(!S.v5){S.v5=1;S.view='upar';S.table='lakdi';}
 
 const RN={ur:{A:'Ikka',J:'Ghulam',Q:'Begum',K:'Badshah'},en:{A:'Ace',J:'Jack',Q:'Queen',K:'King'}};
 const rname=r=>RN[S.lang][r]||r;
+const mcRow=(n,r)=>Array.from({length:n},()=>`<span class="mc">${r}</span>`).join('');
 const T={
 ur:{yourName:'Aap ka naam',face:'Chehra',where:'Kahan khelein?',howMany:'Kitne bots?',playBots:'Bots ke saath khelo',offline:'Offline bhi chalega',
  playFriends:'Doston ke saath',soon:'Online + voice: jald',tagline:'Jhoot bolo, pakre jao, patte uthao 😂',you:'Aap',
- check:'Jhoota!',checkS:'Check karo',play:'{n} {r} daal do',playS:'Play',pick:'👆 Patte uthao',pass:'Jaane do',passS:'Pass',
+ check:'Jhoota!',checkS:'Check karo',play:'{n} {r} daal do',playS:'Play',pick:'Patte uthao',pass:'Jaane do',passS:'Pass',
  burn:'Jala do',burnS:'Patte bahar',add:'Aur daal do',addS:'Isi pile par',show:'Dikhao',showS:'Patte kholo',concede:'Maan gaya',concedeS:'Chupke se utha lo',
- claim:'Chal raha',newRound:'Naya round: tu bol kaunsa patta',locked:'Chal raha',callIt:'Kya bolega',lastBy:'👉 {p} ne daale: {n} {r}',pileN:'Beech mein {n} patte',pileE:'Beech khali hai',
+ claim:'Chal raha',newRound:'Naya round: tu bol kaunsa patta',locked:'Chal raha',callIt:'Kya bolega',lastBy:'👉 {p} ne daale: {n} {r}',lastBy2:'{p} ne daale',pileN:'Beech mein {n} patte',pileE:'Beech khali hai',
  waitFor:'⏳ {p} ki baari',yourTurn:'Teri baari!',thinking:'Soch raha hai…',passed:'Jaane diya 🙈',put:'{n} {r} daale',
  MIN_OPEN:'Pehli chaal mein kam se kam 2 patte 👆',MIN:'Kam se kam 1 patta chuno 👆',MAX:'Zyada se zyada 4 patte ✋',RANK:'Pehle bolo: kaunsa patta hai? 👆',NOT_NOW:'Abhi teri baari nahi 😅',BAD_CARDS:'Ye patte tere paas nahi 🤨',
  allpass:'Sab dar gaye! 😏 {p}: jala do ya aur daalo',allpassMe:'Sab dar gaye! 😏 Ab bolo: jala do ya aur daalo',checkT:'{c}: "Jhoota!" 🤥',
@@ -640,7 +644,7 @@ en:{yourName:'Your name',face:'Face',where:'Where to play?',howMany:'How many bo
  playFriends:'With friends',soon:'Online + voice: soon',tagline:'Lie, get caught, pick up the pile 😂',you:'You',
  check:'Liar!',checkS:'Check',play:'Play {n} {r}',playS:'Play',pick:'Pick cards',pass:'Let it go',passS:'Pass',
  burn:'Burn it',burnS:'Clear the pile',add:'Add more',addS:'Same pile',show:'Show',showS:'Flip the cards',concede:'I lied',concedeS:'Take it quietly',
- claim:'Now playing',newRound:'New round: you call it',locked:'Now playing',callIt:'Call it',lastBy:'👉 {p} played: {n} {r}',pileN:'{n} cards in the middle',pileE:'Middle is empty',
+ claim:'Now playing',newRound:'New round: you call it',locked:'Now playing',callIt:'Call it',lastBy:'👉 {p} played: {n} {r}',lastBy2:'{p} played',pileN:'{n} cards in the middle',pileE:'Middle is empty',
  waitFor:"⏳ {p}'s turn",yourTurn:'Your turn!',thinking:'Thinking…',passed:'Passed 🙈',put:'played {n} {r}',
  MIN_OPEN:'Opening play needs at least 2 cards 👆',MIN:'Pick at least 1 card 👆',MAX:'4 cards max ✋',RANK:'Pick a claim first 👆',NOT_NOW:'Not your turn 😅',BAD_CARDS:"You don't have those 🤨",
  allpass:'Everyone chickened out! 😏 {p}: burn or add',allpassMe:'Everyone chickened out! 😏 Burn it or add more',checkT:'{c}: "Liar!" 🤥',
@@ -819,11 +823,11 @@ function teaseMaybe(i){if(!G||S.lang!=='ur')return;
   if(f&&Math.random()<.45){setTimeout(()=>say(pickR(others),pickR(f.tease)),1700);return;}
   const fb=others.map(j=>[j,friendOf(j)]).filter(x=>x[1]);
   if(fb.length&&Math.random()<.3){const [j,g]=pickR(fb);setTimeout(()=>say(j,pickR(g.any).split('{L}').join(pname(i))),1700);}}
-const BOTS=[['Ali','🧔'],['Sara','👩'],['Bilal','😎'],['Chacha Rafiq','👴'],['Hina','👩‍🦱'],['Khala Nasreen','👵'],['Ayesha','🧕'],['Kami','🧑‍🎤']];
+const BOTS=[['Ali','🧔'],['Sara','👩'],['Bilal','😎'],['Rafiq','👴'],['Hina','👩‍🦱'],['Nasreen','👵'],['Ayesha','🧕'],['Kami','🧑‍🎤']];
 // gender (m/f), umar (j=jawan, b=bara), kapde ka rang, style
 const LOOK={Abdullah:['m','j','#334155','shirt'],Younus:['m','b','#f8fafc','waist'],Uzair:['m','j','#7c3aed','tee'],Khubaib:['m','j','#0ea5e9','shirt'],
- Ali:['m','j','#15803d','kurta'],Sara:['f','j','#db2777','kameez'],Bilal:['m','j','#111827','tee'],'Chacha Rafiq':['m','b','#e7e5e4','waist'],
- Hina:['f','j','#0d9488','kameez'],'Khala Nasreen':['f','b','#7e22ce','shawl'],Ayesha:['f','j','#b45309','kameez'],Kami:['m','j','#dc2626','tee']};
+ Ali:['m','j','#15803d','kurta'],Sara:['f','j','#db2777','kameez'],Bilal:['m','j','#111827','tee'],Rafiq:['m','b','#e7e5e4','waist'],
+ Hina:['f','j','#0d9488','kameez'],Nasreen:['f','b','#7e22ce','shawl'],Ayesha:['f','j','#b45309','kameez'],Kami:['m','j','#dc2626','tee']};
 function bodySVG(p,isMe){
   let [g,age,col,sty]=isMe?[S.gender||'m',S.age||'j',S.gender==='f'?'#e11d48':'#2563eb',S.gender==='f'?'kameez':'shirt']:(LOOK[p.name]||['m','j','#475569','shirt']);
   const skin=age==='b'?'#d6a77a':'#e0ac69',dark=sty==='waist'?'#3f2a1d':'rgba(0,0,0,.18)';
@@ -837,25 +841,57 @@ function bodySVG(p,isMe){
   const arm=(side)=>`<g class="arm ${side}"><path d="M${side==='l'?31:69} 22 L${side==='l'?25:75} 50" stroke="${sleeve}" stroke-width="11" stroke-linecap="round"/>${sty==='tee'?`<path d="M${side==='l'?27:73} 36 L${side==='l'?25:75} 50" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>`:''}<circle class="${side==='r'?'hr':'hl'}" cx="${side==='l'?25:75}" cy="53" r="5.5" fill="${skin}"/></g>`;
   return `<svg class="body" viewBox="0 0 100 80"><rect x="22" y="58" width="56" height="20" rx="5" fill="rgba(60,35,15,.85)"/><path d="${torso}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>${extra}${arm('l')}${arm('r')}</svg>`;
 }
-// Upar se nazar aane wale bande (top-down), table ki taraf munh
-const HEADWEAR={Abdullah:'hair',Younus:'topi',Uzair:'cap',Khubaib:'hair',Ali:'pagri',Sara:'choti',Bilal:'cowboy','Chacha Rafiq':'topi',
- Hina:'dupatta','Khala Nasreen':'dupatta',Ayesha:'hijab',Kami:'cowboy'};
+// Upar se nazar aane wale bande (top-down), table ki taraf munh. Shading se thora asli look.
+const OUTFIT={Abdullah:['jacket','fade'],Younus:['waist','topi'],Uzair:['hoodie','capback'],Khubaib:['shirt','hair'],Ali:['kurta','pagri'],Sara:['kameez','choti'],
+ Bilal:['suit','fedora'],Rafiq:['waist','topi'],Hina:['kameez','dupatta'],Nasreen:['shawl','dupatta'],Ayesha:['abaya','hijab'],Kami:['jacket','cowboy']};
+const FITS={jacket:'Leather jacket',suit:'Suit',hoodie:'Hoodie',shirt:'Shirt',kurta:'Kurta',waist:'Kurta + waistcoat',kameez:'Kameez',shawl:'Shawl',abaya:'Abaya'};
+const HATS={hair:'Baal',fade:'Fade cut',bald:'Ganja',topi:'Topi',capback:'Ulti cap',fedora:'Fedora',cowboy:'Cowboy hat',pagri:'Pagri',dupatta:'Dupatta',hijab:'Hijab',choti:'Choti'};
+let _gid=0;
+function mix(h,t,a){const p=x=>parseInt(x,16),c=h.replace('#',''),T=t.replace('#','');return '#'+[0,2,4].map(i=>Math.round(p(c.substr(i,2))*(1-a)+p(T.substr(i,2))*a).toString(16).padStart(2,'0')).join('');}
 function topSVG(p,isMe){
-  const [g,age,col]=isMe?[S.gender||'m',S.age||'j',S.gender==='f'?'#e11d48':'#2563eb']:(LOOK[p.name]||['m','j','#475569']);
-  const hw=isMe?(S.gender==='f'?'dupatta':'hair'):(HEADWEAR[p.name]||(g==='f'?'choti':'hair'));
-  const skin=age==='b'?'#d6a77a':'#e0ac69',hair=age==='b'?'#cbd5e1':'#1c1917';
+  const id='tg'+(++_gid);
+  const [g,age,lc]=isMe?[S.gender||'m',S.age||'j',S.gender==='f'?'#9f1239':'#1d4ed8']:(LOOK[p.name]||['m','j','#475569']);
+  const [fit,hat]=isMe?[S.fit||(S.gender==='f'?'kameez':'jacket'),S.hat||(S.gender==='f'?'dupatta':'fade')]:(OUTFIT[p.name]||['shirt',g==='f'?'choti':'hair']);
+  const col=({jacket:'#2b2522',suit:'#1f2633',abaya:'#16181d',waist:'#efece6',kurta:'#efece6',shirt:lc==='#f8fafc'?'#e2e8f0':lc})[fit]||lc;
+  const skin=age==='b'?'#c48f62':'#d39a62',hair=age==='b'?'#c9ccd1':'#16120e';
+  const L=mix(col,'#ffffff',.22),D=mix(col,'#000000',.38);
+  const defs=`<defs><radialGradient id="${id}t" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="${L}"/><stop offset="1" stop-color="${D}"/></radialGradient>
+    <radialGradient id="${id}h" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="${id}k" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${mix(skin,'#ffffff',.25)}"/><stop offset="1" stop-color="${mix(skin,'#000000',.3)}"/></radialGradient></defs>`;
+  const sh=`fill="url(#${id}h)"`;
+  let det='';
+  if(fit==='jacket')det=`<path d="M50 60 L50 86" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/><path d="M38 53 Q50 63 62 53" stroke="${mix(col,'#ffffff',.35)}" stroke-width="3" fill="none"/><path d="M24 58 Q30 70 28 84 M76 58 Q70 70 72 84" stroke="rgba(0,0,0,.35)" stroke-width="1.2" fill="none"/>`;
+  if(fit==='suit')det=`<path d="M50 62 L50 86" stroke="rgba(0,0,0,.45)" stroke-width="1.4"/><path d="M40 53 Q50 60 60 53" stroke="#e5e7eb" stroke-width="2.5" fill="none"/><path d="M20 56 Q32 52 40 54 M80 56 Q68 52 60 54" stroke="rgba(255,255,255,.12)" stroke-width="2" fill="none"/>`;
+  if(fit==='hoodie')det=`<path d="M36 60 Q50 84 64 60 Q62 74 50 77 Q38 74 36 60 Z" fill="${D}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M42 63 Q50 74 58 63" stroke="rgba(255,255,255,.12)" stroke-width="1.5" fill="none"/>`;
+  if(fit==='kurta')det=`<path d="M22 56 Q46 64 70 86 L60 87 Q40 70 18 64 Z" fill="#8b5e3c" opacity=".92"/><path d="M22 58 Q44 66 66 86" stroke="#c49a6c" stroke-width="1" fill="none" stroke-dasharray="2 2"/>`;
+  if(fit==='waist')det=`<path d="M30 53 Q40 52 46 56 L45 86 Q32 85 24 80 Z M70 53 Q60 52 54 56 L55 86 Q68 85 76 80 Z" fill="#3a2e28"/><path d="M30 53 Q40 52 46 56 L45 86 M70 53 Q60 52 54 56 L55 86" stroke="#6b5444" stroke-width="1" fill="none"/>`;
+  if(fit==='shawl')det=`<path d="M16 62 Q50 50 84 62 L86 80 Q50 92 14 80 Z" fill="${mix(col,'#000000',.15)}"/><path d="M18 66 Q50 56 82 66 M17 74 Q50 64 83 74" stroke="${mix(col,'#ffffff',.4)}" stroke-width="1" stroke-dasharray="3 2" fill="none"/>`;
+  if(fit==='abaya')det=`<path d="M50 60 L50 86" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+  if(fit==='kameez')det=`<path d="M40 54 Q50 60 60 54" stroke="${mix(col,'#ffffff',.5)}" stroke-width="2" fill="none"/>`;
   let head='';
-  if(hw==='hair')head=`<circle cx="50" cy="58" r="14" fill="${hair}"/><path d="M40 50 Q50 44 60 50" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none"/>`;
-  if(hw==='topi')head=`<circle cx="50" cy="58" r="14" fill="${hair}"/><circle cx="50" cy="58" r="11.5" fill="#f8fafc"/><circle cx="50" cy="58" r="8" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="50" cy="58" r="4" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>`;
-  if(hw==='cap')head=`<circle cx="50" cy="58" r="14" fill="#dc2626"/><path d="M38 50 Q50 34 62 50 Z" fill="#991b1b"/><circle cx="50" cy="60" r="2" fill="#fff"/>`;
-  if(hw==='pagri')head=`<circle cx="50" cy="58" r="15" fill="#f59e0b"/><path d="M37 58 Q50 46 63 58 M39 63 Q50 52 61 63 M41 53 Q50 44 59 53" stroke="#b45309" stroke-width="2.2" fill="none"/>`;
-  if(hw==='cowboy')head=`<ellipse cx="50" cy="58" rx="25" ry="22" fill="#8b5a2b"/><ellipse cx="50" cy="58" rx="25" ry="22" fill="none" stroke="#5c3a1a" stroke-width="2"/><ellipse cx="50" cy="58" rx="13" ry="12" fill="#a0692f"/><path d="M42 58 Q50 52 58 58" stroke="#5c3a1a" stroke-width="2.5" fill="none"/>`;
-  if(hw==='dupatta')head=`<path d="M30 60 Q50 30 70 60 Q72 76 50 78 Q28 76 30 60 Z" fill="${shade2(col)}"/><circle cx="50" cy="57" r="12.5" fill="${shade2(col)}" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><path d="M40 52 Q50 46 60 52" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>`;
-  if(hw==='hijab')head=`<circle cx="50" cy="58" r="15" fill="#0f766e"/><path d="M38 55 Q50 47 62 55" stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"/>`;
-  if(hw==='choti')head=`<path d="M48 70 Q46 82 50 92 Q54 82 52 70 Z" fill="${hair}"/><circle cx="50" cy="58" r="13.5" fill="${hair}"/><path d="M50 45 L50 71" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`;
-  const arm=(sd)=>{const sx=sd==='l'?24:76,hx=sd==='l'?36:64;return `<g class="ta ${sd}"><path d="M${sx} 60 Q${sd==='l'?20:80} 40 ${hx} 26" stroke="${col}" stroke-width="10" stroke-linecap="round" fill="none"/><circle class="${sd==='r'?'hr':'hl'}" cx="${hx}" cy="24" r="5.5" fill="${skin}"/></g>`;};
-  const fan=`<g transform="translate(50 20)">${[-22,0,22].map(a=>`<rect x="-5" y="-9" width="10" height="14" rx="1.6" transform="rotate(${a}) translate(0 -2)" fill="#1e3a8a" stroke="#fff" stroke-width="1.2"/>`).join('')}</g>`;
-  return `<svg class="td" viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="34" ry="17" fill="${col}" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/>${isMe?'':fan}${arm('l')}${arm('r')}<g class="hd">${head}</g></svg>`;
+  const H=(r,f)=>`<circle cx="50" cy="56" r="${r}" fill="${f}"/>`;
+  if(hat==='hair')head=H(13.5,hair)+`<path d="M39 52 Q44 45 52 46 M41 58 Q46 50 56 49 M44 63 Q50 56 60 55" stroke="rgba(255,255,255,.14)" stroke-width="1.3" fill="none"/>`;
+  if(hat==='fade')head=H(13.5,mix(hair,'#8a7a6a',.35))+`<ellipse cx="50" cy="54" rx="9.5" ry="10" fill="${hair}"/><path d="M44 50 Q50 46 56 50 M45 55 Q50 51 55 55" stroke="rgba(255,255,255,.16)" stroke-width="1.2" fill="none"/>`;
+  if(hat==='bald')head=H(13,`url(#${id}k)`);
+  if(hat==='topi')head=H(13.5,hair)+`<circle cx="50" cy="55" r="11" fill="#f4f4f2"/><circle cx="50" cy="55" r="8" fill="none" stroke="#cfcfca" stroke-width="1.2" stroke-dasharray="1.6 1.6"/><circle cx="50" cy="55" r="4.5" fill="none" stroke="#cfcfca" stroke-width="1.1" stroke-dasharray="1.4 1.4"/>`;
+  if(hat==='capback')head=H(13.5,'#b91c1c')+`<path d="M40 64 Q50 77 60 64 Q50 68 40 64 Z" fill="#7f1d1d"/><path d="M50 43 L50 69 M38 52 Q50 48 62 52" stroke="rgba(0,0,0,.25)" stroke-width="1" fill="none"/><circle cx="50" cy="56" r="1.6" fill="#7f1d1d"/>`;
+  if(hat==='fedora')head=`<ellipse cx="50" cy="56" rx="20" ry="18.5" fill="#3f3f46"/><ellipse cx="50" cy="56" rx="20" ry="18.5" fill="none" stroke="#27272a" stroke-width="1.5"/><ellipse cx="50" cy="56" rx="12" ry="11" fill="#52525b"/><ellipse cx="50" cy="56" rx="12" ry="11" fill="none" stroke="#18181b" stroke-width="2.4"/><path d="M50 47 L50 65" stroke="#3f3f46" stroke-width="2"/>`;
+  if(hat==='cowboy')head=`<path d="M26 56 Q26 34 50 34 Q74 34 74 56 Q74 78 50 78 Q26 78 26 56 Z" fill="#7a4e2a"/><path d="M28 50 Q50 40 72 50 M28 62 Q50 72 72 62" stroke="#5a381c" stroke-width="2" fill="none"/><ellipse cx="50" cy="56" rx="12" ry="11.5" fill="#94612f"/><ellipse cx="50" cy="56" rx="12" ry="11.5" fill="none" stroke="#3b2412" stroke-width="2.4"/><path d="M50 46 Q47 56 50 66" stroke="#6b4423" stroke-width="2.4" fill="none"/>`;
+  if(hat==='pagri')head=H(15,'#d97706')+`<path d="M36 56 Q50 44 64 56 M38 61 Q50 50 62 61 M40 51 Q50 42 60 51 M42 66 Q50 58 58 66" stroke="#92400e" stroke-width="1.8" fill="none"/>`;
+  if(hat==='dupatta'){const dc=g==='f'?mix(lc,'#ffffff',.15):'#e5e7eb';head=`<path d="M33 58 Q36 38 50 38 Q64 38 67 58 Q68 80 58 90 L42 90 Q32 80 33 58 Z" fill="${dc}"/><path d="M40 66 Q44 80 43 90 M60 66 Q56 80 57 90" stroke="${mix(dc,'#000000',.25)}" stroke-width="1.2" fill="none"/>`+H(12,dc);}
+  if(hat==='hijab')head=`<path d="M35 58 Q36 40 50 40 Q64 40 65 58 Q65 72 50 74 Q35 72 35 58 Z" fill="#134e4a"/>`+H(12.5,'#115e59');
+  if(hat==='choti')head=`<path d="M47.5 68 Q45 80 50 92 Q55 80 52.5 68 Z" fill="${hair}"/><path d="M47 74 L53 76 M47 80 L53 82 M48 86 L52 87" stroke="rgba(255,255,255,.15)" stroke-width="1"/>`+H(13,hair)+`<path d="M50 43 L50 69" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/>`;
+  const sleeve=fit==='waist'||fit==='kurta'?col:col;
+  const arm=(sd)=>{const sx=sd==='l'?28:72,ex=sd==='l'?20:80,hx=sd==='l'?39:61;
+    const m=sd==='l'?1:-1,S0=`${50-m*24} 60`,E=`${50-m*31} 44`,Hh=`${50-m*13} 25`;
+    return `<g class="ta ${sd}"><path d="M${S0} L${E} L${Hh}" stroke="${D}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M${S0} L${E} L${Hh}" stroke="${sleeve}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M${50-m*31} 44 L${50-m*15} 28" stroke="${mix(skin,'#000000',.1)}" stroke-width="${fit==='hoodie'||fit==='jacket'||fit==='suit'||fit==='abaya'?0:5}" stroke-linecap="round"/>
+      <ellipse class="${sd==='r'?'hr':'hl'}" cx="${50-m*13}" cy="23" rx="4.2" ry="5" fill="url(#${id}k)"/></g>`;};
+  const fan=`<g transform="translate(50 18)">${[-24,-8,8,24].map(a=>`<rect x="-4.5" y="-10" width="9" height="13" rx="1.4" transform="rotate(${a}) translate(0 -1)" fill="#7f1d1d" stroke="#f5d48a" stroke-width="1"/>`).join('')}</g>`;
+  return `<svg class="td" viewBox="0 0 100 100">${defs}<ellipse cx="51" cy="74" rx="37" ry="17" fill="rgba(0,0,0,.28)"/>
+    <path d="M20 68 Q19 55 33 52 Q50 48 67 52 Q81 55 80 68 Q79 84 50 86 Q21 84 20 68 Z" fill="url(#${id}t)" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/><ellipse cx="50" cy="60" rx="11" ry="6" fill="rgba(0,0,0,.25)"/>${det}
+    ${isMe?'':fan}${arm('l')}${arm('r')}<g class="hd" transform="translate(50 56) scale(1.12) translate(-50 -56)">${head}<circle cx="50" cy="56" r="${hat==='cowboy'?24:hat==='fedora'?20:14}" ${sh}/></g></svg>`;
 }
 function shade2(c){return c;}
 function shade(c){return c==='#f8fafc'||c==='#e7e5e4'?'#a8a29e':'rgba(255,255,255,.35)';}
@@ -939,14 +975,14 @@ function render(){
     s.classList.toggle('turn',G.turn===i&&G.phase!=='over');s.classList.toggle('lastby',!!G.last&&G.last.p===i&&G.phase!=='over');
     const b=s.querySelector('.badge');b.textContent=p.hand.length;b.classList.toggle('low',p.hand.length<=2);
     let st=status[i]||'';if(G.turn===i&&i!==ME&&G.phase!=='over')st=t('thinking');
-    s.querySelector('.status').textContent=i===ME?'':st;});
+    s.querySelector('.status').innerHTML=i===ME?'':st;});
   // pot
   const pot=$('#pot');pot.querySelectorAll('.back,.n').forEach(x=>x.remove());
   const k=Math.min(G.pile.length,5);for(let j=0;j<k;j++){const b=backEl();b.style.transform=`rotate(${[-14,9,-4,15,-9][j]}deg) translate(${[-8,6,-3,4,0][j]}%,${[0,-4,3,-2,1][j]}%)`;pot.appendChild(b);}
   pot.insertAdjacentHTML('beforeend',`<div class="n">${G.pile.length?t('pileN',{n:G.pile.length}):t('pileE')}</div>`);
   // claim
   const cl=$('#claim');
-  if(G.claim){const n=G.pile.length;cl.innerHTML=`<div class="lbl">${t('claim')}</div><div class="big">${G.claim}</div><div class="sub">${G.last?t('lastBy',{p:pname(G.last.p),n:G.last.cards.length,r:rname(G.claim)}):rname(G.claim)}</div>`;}
+  if(G.claim){const L=G.last;cl.innerHTML=`<div class="lbl">${t('claim')}: ${rname(G.claim)}</div><div class="mcs">${mcRow(L?L.cards.length:1,G.claim)}</div>`+(L?`<div class="sub">${esc(t('lastBy2',{p:pname(L.p)}))}</div>`:'');}
   else cl.innerHTML=`<div class="lbl">${t('claim')}</div><div class="big q">?</div><div class="sub">${t('newRound')}</div>`;
   // hand
   const me=G.players[ME],hand=$('#hand');
@@ -1009,10 +1045,9 @@ async function handleEv(ev){
   const pot=$('#pot');
   switch(ev.type){
   case 'play':{
-    status[ev.p]=t('put',{n:ev.n,r:G.last.rank});sfx('flick');
+    status[ev.p]=`<span class="mcs sm">${mcRow(ev.n,G.last.rank)}</span>`;sfx('flick');
     act2(ev.p,'throw',600);const from=ev.p===ME?$('#hand'):(seatEl(ev.p).querySelector('.hr')||seatEl(ev.p).querySelector('.ava'));
     render();await flyBack(from,pot,ev.n);
-    say(ev.p,`${ev.n} <span class="rk">${G.last.rank}</span>`,1800);
     if(ev.lastCard){toast(t('lastCard',{p:pname(ev.p)}));sfx('check');await sleep(900);}
     break;}
   case 'pass':status[ev.p]=t('passed');if(ev.p!==ME&&Math.random()<.12)say(ev.p,pickR(['🙈','😬','Pass 🤐','Hmm 🤔']));await sleep(150);break;
@@ -1127,7 +1162,7 @@ $('#playOnline').onclick=()=>toast(t('soonT'),false,2600);
 function closePanels(){menuOpen=false;$$('.panel,.scrim').forEach(x=>x.remove());}
 function panel(id,html,pos){closePanels();const sc=document.createElement('div');sc.className='scrim';sc.onclick=closePanels;
   const p=document.createElement('div');p.className='panel';p.id=id;
-  p.innerHTML=`<button class="xbtn" aria-label="Band karo" title="${S.lang==='ur'?'Band karo':'Close'}">✕</button>`+html;
+  p.innerHTML=`<button class="xbtn">← ${S.lang==='ur'?'Wapas':'Back'}</button>`+html;
   p.querySelector('.xbtn').onclick=closePanels;$('#layer').append(sc,p);return p;}
 // "Pakka nikalna hai?" — game ke beech se nikalne se pehle
 function askLeave(){
@@ -1151,7 +1186,7 @@ addEventListener('popstate',()=>{
 $('#bMenu').onclick=openMenu;
 const DEALERS={larki:['💁‍♀️','Baji','Chalo, patte lo! 💅'],larka:['🧑‍🍳','Chotu','Chai baad mein, patte pehle ☕'],joker:['🤡','Joker bhai','Jhoot bolo, pakre na jao 🤡'],
  seth:['🕴️','Seth ji','Imaandari se baant raha hoon 😏'],younus:['media/ava-f3.jpg','Younus','Hisaab se baant raha hoon 🧾']};
-const DEALER_OPTS={random:'🎲 Koi bhi',larki:'💁‍♀️ Baji',larka:'🧑‍🍳 Chotu',joker:'🤡 Joker',seth:'🕴️ Seth ji',younus:'🧾 Younus',none:'🚫 Koi nahi'};
+const DEALER_OPTS={random:'Koi bhi',larki:'Baji',larka:'Chotu',joker:'Joker',seth:'Seth ji',younus:'Younus',none:'Koi nahi'};
 function showDealer(){let k=S.dealer||'random';if(k==='none')return null;if(k==='random')k=pickR(Object.keys(DEALERS));
   const [a,n,l]=DEALERS[k]||DEALERS.larka;const d=document.createElement('div');d.className='dealer';
   d.innerHTML=`<div class="dface">${avaHTML(a)}</div><div class="dname">${n}</div><div class="dsay">${S.lang==='ur'?l:'Here are your cards!'}</div>`;
@@ -1164,39 +1199,39 @@ function venueThumb(V){const f=V.img?`media/${V.img}`:V.video?`media/${V.video}.
   return f?`<img src="${f}" alt="" loading="lazy">`:`<div class="em">${[...V.n.ur][0]}</div>`;}
 function openMenu(){
   const ur=S.lang==='ur',again=menuOpen&&$('#menu');
-  const TABS=[['look',ur?'🎨 Andaaz':'🎨 Style'],['place',ur?'📍 Jagah':'📍 Place'],['cards',ur?'🃏 Patte':'🃏 Cards'],['sound',ur?'🔊 Awaaz':'🔊 Sound'],['more',ur?'⚙️ Aur':'⚙️ More']];
+  const TABS=[['look',ur?'Andaaz':'Style'],['place',ur?'Jagah':'Place'],['cards',ur?'Patte':'Cards'],['sound',ur?'Awaaz':'Sound'],['more',ur?'Aur':'More']];
   const tog=(k,label,sub,on)=>`<div class="row" data-tog="${k}"><div>${label}${sub?`<small>${sub}</small>`:''}</div><span class="tog${on?' on':''}"></span></div>`;
   const chip=(set,v,label,on)=>`<button class="chip${on?' on':''}" data-set="${set}" data-v="${v}">${label}</button>`;
   let body='';
   if(menuTab==='look')body=`<h3>${ur?'Game ka andaaz':'Overall look'}</h3><div class="grid g2">
-     <button class="tile look${S.look==='asli'?' on':''}" data-preset="asli"><b>📷 ${ur?'Asli':'Realistic'}</b><small>${ur?'Saaf patte, asli jagah, sirf asli awaaz, koi mazaaq nahi':'Sharp cards, real places, real sound only'}</small></button>
-     <button class="tile look funky${S.look==='funky'?' on':''}" data-preset="funky"><b>🤪 ${ur?'Mazedaar':'Funky'}</b><small>${ur?'Mazahiya patte, lakdi ka table, gadhe aur rickshaw ki awaazein':'Funny cards, wooden table, prank sounds'}</small></button></div>
-    <h3>${ur?'Bande kaise dikhein':'Players view'}</h3><div class="chips">${[['upar',ur?'🎩 Upar se (table ke gird)':'🎩 From above'],['saamne',ur?'🪑 Saamne se':'🪑 Front']].map(([k,l])=>chip('view',k,l,(S.view||'upar')===k)).join('')}</div>
-    <h3>Table</h3><div class="chips">${[['jagah',ur?'🏞️ Sirf jagah':'🏞️ Just the place'],['lakdi',ur?'🪵 Lakdi ka table':'🪵 Wooden table'],['hara',ur?'🟢 Hara table':'🟢 Green table']].map(([k,l])=>chip('table',k,l,(S.table||'jagah')===k)).join('')}</div>
+     <button class="tile look${S.look==='asli'?' on':''}" data-preset="asli"><b>${ur?'Asli':'Realistic'}</b><small>${ur?'Saaf patte, asli jagah, sirf asli awaaz, koi mazaaq nahi':'Sharp cards, real places, real sound only'}</small></button>
+     <button class="tile look funky${S.look==='funky'?' on':''}" data-preset="funky"><b>${ur?'Mazedaar':'Funky'}</b><small>${ur?'Mazahiya patte, lakdi ka table, gadhe aur rickshaw ki awaazein':'Funny cards, wooden table, prank sounds'}</small></button></div>
+    <h3>${ur?'Bande kaise dikhein':'Players view'}</h3><div class="chips">${[['upar',ur?'Upar se (table ke gird)':'From above'],['saamne',ur?'Saamne se':'Front']].map(([k,l])=>chip('view',k,l,(S.view||'upar')===k)).join('')}</div>
+    <h3>Table</h3><div class="chips">${[['jagah',ur?'Sirf jagah':'Just the place'],['lakdi',ur?'Lakdi ka table':'Wooden table'],['hara',ur?'Hara table':'Green table']].map(([k,l])=>chip('table',k,l,(S.table||'jagah')===k)).join('')}</div>
     <h3>${ur?'Patte kaun baante':'Who deals'}</h3><div class="chips">${Object.entries(DEALER_OPTS).map(([k,l])=>chip('dealer',k,l,(S.dealer||'random')===k)).join('')}</div>`;
   if(menuTab==='place')body=`<h3>${ur?'Kahan khel rahe ho':'Where are you playing'}</h3><div class="grid">${Object.entries(VENUES).map(([k,V])=>`<button class="tile${S.venue===k?' on':''}" data-set="venue" data-v="${k}">${venueThumb(V)}<span>${V.n[S.lang].replace(/^\S+\s/,'')}</span></button>`).join('')}</div>`;
   if(menuTab==='cards')body=`<h3>${ur?'Patte ka design':'Card design'}</h3><div class="grid" id="decks"></div>
     <h3>${ur?'Patte ki back':'Card back'}</h3><div class="chips">${['blue','red','black','gold','shahi','truck','ajrak','cricket','neon'].map(b=>`<button class="sw back${S.back===b?' on':''}" data-back="${b}" data-set="back" data-v="${b}"></button>`).join('')}</div>
-    <h3>${ur?'Aur':'More'}</h3>${tog('four',ur?'🎨 4 rang ke patte':'🎨 4-colour suits',ur?'Eent neela, chirri hari, taake jaldi pehchano':'Diamonds blue, clubs green',S.four)}`;
+    <h3>${ur?'Aur':'More'}</h3>${tog('four',ur?'4 rang ke patte':'🎨 4-colour suits',ur?'Eent neela, chirri hari, taake jaldi pehchano':'Diamonds blue, clubs green',S.four)}`;
   if(menuTab==='sound')body=`<h3>${ur?'Awaaz':'Sound'}</h3>
-    ${tog('sound',ur?'🔊 Saari awaaz':'🔊 All sound',ur?'Band karo to sab chup':'Master switch',S.sound)}
-    ${tog('amb',ur?'🌊 Jagah ki asli awaaz':'🌊 Real place sound',ur?'Paani, lehrein, park ke log (Do Darya, Sea View, Hilal Park)':'Water, waves, park crowd',S.amb!==false)}
+    ${tog('sound',ur?'Saari awaaz':'All sound',ur?'Band karo to sab chup':'Master switch',S.sound)}
+    ${tog('amb',ur?'Jagah ki asli awaaz':'Real place sound',ur?'Paani, lehrein, park ke log (Do Darya, Sea View, Hilal Park)':'Water, waves, park crowd',S.amb!==false)}
     <div class="vol">🔈<input type="range" id="ambVol" min="0" max="100" value="${Math.round((S.ambVol??.35)*100)}">🔊</div>
-    ${tog('pranks',ur?'🫏 Mazaaq wali awaazein':'🫏 Prank sounds',ur?'Gadha, gaaye, rickshaw, light jaana, achanak baarish':'Donkey, cow, rickshaw, power cut',S.pranks)}
-    ${tog('rain',ur?'🌧️ Baarish hamesha':'🌧️ Rain always on','',S.rain)}
-    ${tog('vib',ur?'📳 Vibrate':'📳 Vibrate','',S.vib)}`;
+    ${tog('pranks',ur?'Mazaaq wali awaazein':'Prank sounds',ur?'Gadha, gaaye, rickshaw, light jaana, achanak baarish':'Donkey, cow, rickshaw, power cut',S.pranks)}
+    ${tog('rain',ur?'Baarish hamesha':'Rain always on','',S.rain)}
+    ${tog('vib',ur?'Vibrate':'Vibrate','',S.vib)}`;
   if(menuTab==='more')body=`<h3>${ur?'Kya dikhe, kya nahi':'Show or hide'}</h3>
-    ${tog('dealerOn',ur?'🤵 Patte baantne wala':'🤵 Dealer character',ur?'Game shuru par aa kar gayab ho jata hai':'Appears at the start, then leaves',S.dealer!=='none')}
-    ${tog('talk',ur?'🗨️ Doston ki baatein':'🗨️ Bot chatter',ur?'Younus, Uzair waghera ke jumle':'Lines from the bots',S.talk!==false)}
-    ${tog('pops',ur?'💬 Jagah ki pattiyan':'💬 Place pop-ups',ur?'"Chai tayyar hai!" jaisi choti pattiyan':'Small "Tea is ready!" notes',S.pops!==false)}
-    ${tog('motion',ur?'🎞️ Chalti video background':'🎞️ Moving video background',ur?'Band karo to sirf photo, internet bachega':'Off = still photo, saves data',S.motion!==false)}
+    ${tog('dealerOn',ur?'Patte baantne wala':'Dealer character',ur?'Game shuru par aa kar gayab ho jata hai':'Appears at the start, then leaves',S.dealer!=='none')}
+    ${tog('talk',ur?'Doston ki baatein':'Bot chatter',ur?'Younus, Uzair waghera ke jumle':'Lines from the bots',S.talk!==false)}
+    ${tog('pops',ur?'Jagah ki pattiyan':'Place pop-ups',ur?'"Chai tayyar hai!" jaisi choti pattiyan':'Small "Tea is ready!" notes',S.pops!==false)}
+    ${tog('motion',ur?'Chalti video background':'Moving video background',ur?'Band karo to sirf photo, internet bachega':'Off = still photo, saves data',S.motion!==false)}
     <h3>${ur?'Zubaan':'Language'}</h3><div class="chips">${chip('lang','ur','Roman Urdu',S.lang==='ur')}${chip('lang','en','English',S.lang==='en')}</div>
-    <button class="mbtn" id="mRules">📖 ${t('rules')}</button>
-    ${G?`<button class="mbtn danger" id="mLeave">🚪 ${t('leave')}</button>`:''}`;
+    <button class="mbtn" id="mRules">${t('rules')}</button>
+    ${G?`<button class="mbtn danger" id="mLeave">${t('leave')}</button>`:''}`;
   const p=panel('menu',`<div class="mhead">${ur?'Settings':'Settings'}</div><div class="mtabs">${TABS.map(([k,l])=>`<button class="mtab${menuTab===k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="mbody">${body}</div>`);
   if(again)p.classList.add('still');menuOpen=true;
   const decks=p.querySelector('#decks');
-  if(decks)[['sharp','✨ Tez / saaf'],['shahi','👑 Shahi'],['neon','🖤 Black neon'],['gold','🥇 Gold'],['silver','🥈 Silver'],['classic','🃏 Seedha'],['mazahiya','🤪 Mazahiya'],['udaas','😭 Udaas']].forEach(([k,l])=>{
+  if(decks)[['sharp','Saaf'],['shahi','Shahi'],['neon','Black neon'],['gold','Gold'],['silver','Silver'],['classic','Seedha'],['mazahiya','Mazahiya'],['udaas','Udaas']].forEach(([k,l])=>{
     const b=document.createElement('button');b.className='deckopt'+(S.deck===k?' on':'');const m=document.createElement('div');m.className='mini';
     const old=document.body.dataset.deck;document.body.dataset.deck=k;['KH','QS','AD'].forEach(c=>m.appendChild(cardEl(c,'34px')));document.body.dataset.deck=old;
     m.setAttribute('style',deckVars(k)||'');b.append(m,l);b.onclick=()=>{S.deck=k;S.look='';save();applyLook();openMenu();};decks.appendChild(b);});
@@ -1248,22 +1283,26 @@ const BADGES={first:['🏆 Pehli jeet','Ek game jeeto'],clean:['😇 Saaf haath'
  crowd:['🎪 Mela','6+ bandon ke saath jeeto'],puz5:['🧠 Dimaag','5 paheliyan lagataar'],puz20:['🎓 Ustaad','20 paheliyan hal karo']};
 function openProfile(){
   const ur=S.lang==='ur',st=S.st;
-  const p=panel('prof',`<h3>👤 ${ur?'Meri profile':'My profile'}</h3>
+  const p=panel('prof',`<h3>${ur?'Meri profile':'My profile'}</h3>
    <div class="pf"><label>${ur?'Naam':'Name'}</label><input id="pfName" maxlength="12" value="${esc(S.name||'')}"></div>
    <div class="pf"><label>${ur?'Main hoon':'I am'}</label><div class="chips">
-     ${[['m',ur?'👨 Larka':'👨 Male'],['f',ur?'👩 Larki':'👩 Female']].map(([k,l])=>`<button class="chip${(S.gender||'m')===k?' on':''}" data-g="${k}">${l}</button>`).join('')}
-     ${[['j',ur?'🧑 Jawan':'🧑 Young'],['b',ur?'🧓 Bara':'🧓 Older']].map(([k,l])=>`<button class="chip${(S.age||'j')===k?' on':''}" data-a="${k}">${l}</button>`).join('')}</div></div>
+     ${[['m',ur?'Larka':'Male'],['f',ur?'Larki':'Female']].map(([k,l])=>`<button class="chip${(S.gender||'m')===k?' on':''}" data-g="${k}">${l}</button>`).join('')}
+     ${[['j',ur?'Jawan':'Young'],['b',ur?'Bara':'Older']].map(([k,l])=>`<button class="chip${(S.age||'j')===k?' on':''}" data-a="${k}">${l}</button>`).join('')}</div></div>
+   <div class="pf"><label>${ur?'Kapde':'Outfit'}</label><div class="chips">${Object.entries(FITS).map(([k,l])=>`<button class="chip${(S.fit||(S.gender==='f'?'kameez':'jacket'))===k?' on':''}" data-fit="${k}">${l}</button>`).join('')}</div></div>
+   <div class="pf"><label>${ur?'Sar par':'Head'}</label><div class="chips">${Object.entries(HATS).map(([k,l])=>`<button class="chip${(S.hat||(S.gender==='f'?'dupatta':'fade'))===k?' on':''}" data-hat="${k}">${l}</button>`).join('')}</div></div>
    <div class="pf"><label>${ur?'Apne baare mein (doston ko dikhega)':'About me'}</label><textarea id="pfBio" rows="2" maxlength="80" placeholder="${ur?'Jaise: Clave ka SEO wala, chai ka shaukeen ☕':'e.g. Tea lover'}">${esc(S.bio||'')}</textarea></div>
    <div class="pf"><label>${ur?'Pakre jaane par main kehta hoon':'When caught I say'}</label><input id="pfLose" maxlength="40" value="${esc(S.lineLose||'')}" placeholder="${ur?'Jaise: Abey yaar, kismat hi kharab hai':''}"></div>
    <div class="pf"><label>${ur?'Jeetne par main kehta hoon':'When I win I say'}</label><input id="pfWin" maxlength="40" value="${esc(S.lineWin||'')}" placeholder="${ur?'Jaise: Chai tumhari taraf se ☕':''}"></div>
-   <h3>📊 ${ur?'Mera record':'My record'}</h3>
+   <h3>${ur?'Mera record':'My record'}</h3>
    <div class="stats"><div><b>${st.games}</b>${ur?'Games':'Games'}</div><div><b>${st.wins}</b>${ur?'Jeete':'Won'}</div><div><b>${st.caught}</b>${ur?'Jhoot pakre':'Lies caught'}</div>
      <div><b>${st.gotCaught}</b>${ur?'Khud pakre gaye':'Got caught'}</div><div><b>${st.puz}</b>${ur?'Paheliyan':'Puzzles'}</div><div><b>${st.best}</b>${ur?'Behtareen silsila':'Best streak'}</div></div>
-   <h3>🏅 ${ur?'Inaam':'Badges'}</h3><div class="badges">${Object.entries(BADGES).map(([k,[n,d]])=>`<span class="bdg${S.badges.includes(k)?' got':''}" title="${d}">${n}</span>`).join('')}</div>
-   <button class="mbtn" id="pfSave" style="background:linear-gradient(#fcd34d,#f59e0b);color:#1f1300">✔ ${ur?'Save karo':'Save'}</button>`);
+   <h3>${ur?'Inaam':'Badges'}</h3><div class="badges">${Object.entries(BADGES).map(([k,[n,d]])=>`<span class="bdg${S.badges.includes(k)?' got':''}" title="${d}">${n}</span>`).join('')}</div>
+   <button class="mbtn" id="pfSave" style="background:linear-gradient(#fcd34d,#f59e0b);color:#1f1300">${ur?'Save karo':'Save'}</button>`);
   p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.querySelectorAll('[data-g]').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.dataset.g=b.dataset.g;});
   p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{p.querySelectorAll('[data-a]').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.dataset.a=b.dataset.a;});
-  p.querySelector('#pfSave').onclick=()=>{S.name=p.querySelector('#pfName').value.trim().slice(0,12);S.bio=p.querySelector('#pfBio').value.trim().slice(0,80);
+  p.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{p.querySelectorAll('[data-fit]').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.dataset.fit=b.dataset.fit;});
+  p.querySelectorAll('[data-hat]').forEach(b=>b.onclick=()=>{p.querySelectorAll('[data-hat]').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.dataset.hat=b.dataset.hat;});
+  p.querySelector('#pfSave').onclick=()=>{if(p.dataset.fit)S.fit=p.dataset.fit;if(p.dataset.hat)S.hat=p.dataset.hat;S.name=p.querySelector('#pfName').value.trim().slice(0,12);S.bio=p.querySelector('#pfBio').value.trim().slice(0,80);
     S.lineLose=p.querySelector('#pfLose').value.trim().slice(0,40);S.lineWin=p.querySelector('#pfWin').value.trim().slice(0,40);
     if(p.dataset.g)S.gender=p.dataset.g;if(p.dataset.a)S.age=p.dataset.a;save();closePanels();
     if(G){buildSeats();render();}else buildHome();toast(ur?'✔ Profile save ho gayi':'✔ Saved',false,1400);};
@@ -1272,7 +1311,7 @@ function openProfile(){
 const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['S','H','D','C'];
 const rnm=r=>(RN[S.lang]&&RN[S.lang][r])||r;
 function makePuzzle(){
-  const who=pickR(['Younus','Uzair','Khubaib','Hina','Chacha Rafiq','Sara']);
+  const who=pickR(['Younus','Uzair','Khubaib','Hina','Rafiq','Sara']);
   const R=pickR(RK),type=pickR(['count','count','seen','last']);
   const mine=Math.floor(Math.random()*4),claim=1+Math.floor(Math.random()*4);
   let seen=0,hand=[],lie,why;
@@ -1292,7 +1331,7 @@ function makePuzzle(){
 }
 function openPuzzle(){
   const ur=S.lang==='ur',P=makePuzzle();
-  const p=panel('puz',`<h3>🧩 ${ur?'Paheli':'Puzzle'} <span class="streak">🔥 ${S.st.streak}</span></h3>
+  const p=panel('puz',`<h3>${ur?'Paheli':'Puzzle'} <span class="streak">🔥 ${S.st.streak}</span></h3>
    <div style="color:#94a3b8;font-weight:700">${ur?'Socho aur batao: kya yeh pakka jhoot hai?':'Is this a sure lie?'}</div>
    <div class="pq">${P.q}<div class="mini" id="pzHand"></div></div>
    <div class="pans"><button class="y" data-a="1">🤥 ${P.last?'Jhoota! bolo':'Pakka jhoot hai'}</button><button class="n" data-a="0">🤷 ${P.last?'Jaane do':'Pakka nahi keh sakte'}</button></div>
