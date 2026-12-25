@@ -653,6 +653,22 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
 @media(orientation:portrait){#home{flex-direction:column!important;justify-content:center;padding:6%!important;background:linear-gradient(#0a0604cc,#0a0604ee),url(media/walnut.webp) center/cover!important}#home aside{position:static;transform:none;max-width:none;text-align:center;margin-bottom:18px}#home section{width:100%}}
 .claimtag{top:auto!important;bottom:-4%}
 #lbRow{display:flex;gap:14px;justify-content:space-between}
+#hand .card{transition:transform .15s ease-out!important}
+.card .pp{position:absolute;left:50%;right:13%;top:10%;bottom:10%;pointer-events:none}
+.card .pp svg{position:absolute;width:calc(var(--cw)*.14);height:calc(var(--cw)*.14);transform:translate(-50%,-50%);fill:currentColor}
+.card .pp svg.f{transform:translate(-50%,-50%) rotate(180deg)}
+:is(body[data-deck=sharp],body[data-deck=white]) .card .idx{font-size:calc(var(--cw)*.3)!important}
+:is(body[data-deck=sharp],body[data-deck=white]) .card .idx svg{width:calc(var(--cw)*.19)!important;height:calc(var(--cw)*.19)!important}
+.claimtag b{color:#1a120a}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pk{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;background:none;border:1px solid #e8c57d40;border-radius:10px;padding:6px 2px;color:inherit;font:600 12px Montserrat,Arial}
+.pk img,.pk svg{width:40px;height:40px;border-radius:50%;object-fit:cover}.pk.off{opacity:.35;text-decoration:line-through;filter:grayscale(1)}
+.ctabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;clear:both}.ctab{flex:1 1 30%;padding:8px 4px;border-radius:8px;border:1px solid #0002;background:#f4efe6;color:#2a1d10;font:700 12px Montserrat,Arial;white-space:nowrap}.ctab.on{background:#edc579;color:#17120c;border-color:#c9a55a}
+#chatp .chip{color:#2a1d10!important;background:#f4efe6!important;border:1px solid #0002!important}#chatp .chip.on{background:#edc579!important}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}.egrid button{font-size:26px;background:none;border:0;padding:4px;border-radius:8px}.egrid button:active{background:#fff2}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.snew{aspect-ratio:1;border:2px dashed #e8c57d88;border-radius:50%;background:none;color:inherit;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}.snew small{font-size:10px;font-weight:700}
+.stit{position:relative}.stit img{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer}.sx,.sdl{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:12px;display:grid;place-items:center;text-decoration:none;cursor:pointer}.sx{right:0}.sdl{left:0}
+.bubble img.stk{display:block;width:calc(var(--u)*11);height:auto;border-radius:50%}
+@media(orientation:portrait){#actions .act{font-size:clamp(11px,3.5vw,15px)!important;white-space:normal!important;line-height:1.15;padding-left:4px!important;padding-right:4px!important}#claim small{white-space:nowrap;font-size:3vw}}
 #lbRow #bInst{color:#17120c;background:#edc579;border-radius:6px;padding:8px 12px}
 #lbRow #bInst.hide{display:none}
 </style>
@@ -862,6 +878,8 @@ if(!S.v5){S.v5=1;S.view='upar';S.table='lakdi';}
 if(!S.nights)Object.assign(S,{nights:true,table:'lakdi',venue:S.name?S.venue:'dodarya',back:'heritage'});
 if(!S.walnut){S.walnut=true;S.table='lakdi';save()}
 if(!S.v6){S.v6=1;S.lang='ur';S.speed='aahista';S.talk=true;S.dealer='random';save();}
+if(!S.v7){S.v7=1;S.lang='en';S.crew='naye';if(/^media\/ava-f/.test(S.ava||''))S.ava='🙂';save();}
+S.off=S.off||[];S.stk=S.stk||[];
 const RN={ur:{A:'Ikka',J:'Ghulam',Q:'Begum',K:'Badshah'},en:{A:'Ace',J:'Jack',Q:'Queen',K:'King'}};
 const rname=r=>RN[S.lang][r]||r;
 const mcRow=(n,r)=>Array.from({length:n},()=>`<span class="mc">${r}</span>`).join('');
@@ -1032,7 +1050,13 @@ function cardEl(c,cw){
   const clean=dk==='sharp'||dk==='white';
   if(clean){d.classList.remove('court-c');if(['K','Q','J'].includes(r))d.classList.add('fc');
     body=`<svg class="bigsuit${r==='A'?' ab':''}"><use href="#s-${s}"/></svg>`;}
-  if(dk==='shahi'&&Number(r)){
+  if(Number(r)&&!['mazahiya','udaas'].includes(dk)){
+    const n=+r,P={2:[[.5,0],[.5,1]],3:[[.5,0],[.5,.5],[.5,1]],4:[[0,0],[1,0],[0,1],[1,1]]};
+    P[5]=P[4].concat([[.5,.5]]);P[6]=P[4].concat([[0,.5],[1,.5]]);P[7]=P[6].concat([[.5,.25]]);P[8]=P[6].concat([[.5,.25],[.5,.75]]);
+    const c9=[0,1/3,2/3,1].flatMap(y=>[[0,y],[1,y]]);P[9]=c9.concat([[.5,.5]]);P[10]=c9.concat([[.5,1/6],[.5,5/6]]);
+    body='<div class="pp">'+P[n].map(([x,y])=>`<svg class="${y>.5?'f':''}" style="left:${x*100}%;top:${y*100}%"><use href="#s-${s}"/></svg>`).join('')+'</div>';
+  }
+  if(false){
     const n=Number(r), rows=n<6?2:n<10?3:4;
     const pts=n<4?[[50,10],[50,90]]:[];
     if(n>=4)for(let j=0;j<rows;j++)for(const x of [18,82])pts.push([x,10+j*80/(rows-1)]);
@@ -1265,7 +1289,7 @@ function recordMove(i,e){
  const name=pname(i);
  let note;
  switch(e.type){
- case 'play': note=name+' · '+lang('Daawa','Claim')+' '+claimWords(e.n,e.rank);break;
+ case 'play': note=name+' · '+claimWords(e.n,e.rank);break;
  case 'pass':case 'allpass':note=name+' · Pass'+(e.type==='allpass'?lang(' · Sab pass',' · All passed'):'');break;
  case 'check':note=name+' → '+pname(e.target)+' · '+t('check');break;
  case 'resolve':note=(!e.shown?lang('Maan gaya','Gave up'):e.truth?lang('Sach','True'):lang('Jhoot','Lie'))+' · '+pname(e.taker)+' +'+e.n;break;
@@ -1302,14 +1326,16 @@ function render(){
   else cl.innerHTML=`<div class="lbl">${t('claim')}</div><div class="big q">?</div><div class="sub">${t('newRound')}</div>`;
   // hand
   {const last=G.last;cl.style.textAlign=last?'left':'center';
-  cl.innerHTML=last?'<small>'+esc(pname(last.p))+lang(' ka daawa',last.p===ME?' claim':' claims')+'</small>'+claimWords(last.cards.length,last.rank)
+  cl.innerHTML=last?'<small>'+esc(pname(last.p))+lang(' ne chala',' played')+'</small>'+claimWords(last.cards.length,last.rank)
    :'<small>'+lang('Naya round','New round')+'</small>'+(G.turn!==ME?esc(pname(G.turn))+lang(' shuru karega',' opens'):sel.size<o.min?lang(o.min+' patte chuno','Select '+o.min+(o.min===1?' card':' cards')):lang('Kaunsa patta bologe?','Choose a rank'));}
  const me=G.players[ME],hand=$('#hand');
   const order=c=>RANKS.indexOf(rankOf(c))*4+SUITS.indexOf(suitOf(c));
   const sorted=me.hand.slice().sort((a,b)=>order(a)-order(b));
   [...sel].forEach(c=>{if(!me.hand.includes(c))sel.delete(c);});
-  hand.innerHTML='';sorted.forEach(c=>{const d=cardEl(c);if(sel.has(c))d.classList.add('sel');d.onclick=()=>toggleCard(c);hand.appendChild(d);});
-  hand.classList.toggle('idle',busy||!myTurn||!o.play);fitHand();
+  const key=sorted.join()+'|'+(document.body.dataset.deck||'');
+  if(hand.dataset.key!==key){hand.dataset.key=key;hand.innerHTML='';sorted.forEach(c=>{const d=cardEl(c);d.onclick=()=>toggleCard(c);hand.appendChild(d);});fitHand();}
+  [...hand.children].forEach(d=>d.classList.toggle('sel',sel.has(d.dataset.c)));
+  hand.classList.toggle('idle',busy||!myTurn||!o.play);
   // actions
   renderActions(o,myTurn);
 }
@@ -1365,8 +1391,12 @@ async function handleEv(ev){const id=gameId;
   const pot=$('#pot');
   switch(ev.type){
   case 'play':{
-    status[ev.p]='';setTag(ev.p,lang('Daawa: ','Claim: ')+'<b>'+esc(claimWords(ev.n,G.last?.rank||G.claim))+'</b>');
-    $('#claim').innerHTML='<small>'+esc(pname(ev.p))+lang(' ka daawa',ev.p===ME?' claim':' claims')+'</small>'+claimWords(ev.n,G.last?.rank||G.claim);
+    status[ev.p]='';setTag(ev.p,'<b>'+esc(claimWords(ev.n,G.last?.rank||G.claim))+'</b>');
+    $('#claim').innerHTML='<small>'+esc(pname(ev.p))+lang(' ne chala',' played')+'</small>'+claimWords(ev.n,G.last?.rank||G.claim);
+    const mineEls=ev.p===ME?[...$('#hand').querySelectorAll('.card.sel')]:[];
+    if(mineEls.length){sfx('flick');await Promise.all(mineEls.map((el,k)=>{const pr=fly(()=>backEl(),el,pot,{dur:560*spd(),delay:k*80*spd(),spin:(k%2?1:-1)*18});el.style.visibility='hidden';return pr;}));
+      if(id!==gameId)return;sfx('land');render();await sleep(1500);if(id!==gameId)return;
+      if(ev.lastCard){toast(t('lastCard',{p:pname(ev.p)}));sfx('check');await sleep(900);}break;}
     const actor=seatEl(ev.p);
     actor.style.setProperty('--pace',520*spd()+'ms');
     act2(ev.p,'throw',520*spd());
@@ -1456,7 +1486,8 @@ function startGame(){
   moves=[];actor=-1;$('#recap').textContent=lang('Chaalein','History');
   clearTags();gameId++;clearTimeout(botTimer);clearInterval(revealTimer);busy=false;sel.clear();selRank=null;status={};lightUsed=false;$('#layer').innerHTML='';
   const meF=FRIENDS.find(f=>f.ava===S.ava);
-  const pool=(S.crew==='naye'?[]:shuffle(FRIENDS.filter(f=>f!==meF).map(f=>[f.name,f.ava]))).concat(shuffle(BOTS.map(([name])=>[name,'svg:'+name])));
+  let pool=(S.crew==='naye'?[]:shuffle(FRIENDS.filter(f=>f!==meF).map(f=>[f.name,f.ava]))).concat(shuffle(BOTS.map(([name])=>[name,'svg:'+name])));
+  const keep=pool.filter(([n])=>!S.off.includes(n));pool=keep.length>=S.bots?keep:keep.concat(pool.filter(x=>!keep.includes(x)));
   const bots=pool.slice(0,S.bots);
   const defs=[{name:S.name||(meF&&meF.name)||t('you'),ava:S.ava,bot:false},...bots.map(([n,a])=>({name:n,ava:a,bot:true}))];
   G=newGame(defs);ME=0;S.rain?rainOn():rainOff();
@@ -1474,9 +1505,9 @@ function startGame(){
 }
 function goHome(){rainOff();AMB.pause();gameId++;clearTimeout(botTimer);clearInterval(revealTimer);stopAmb();G=null;$('#game').classList.add('hide');$('#home').classList.remove('hide');$('#layer').innerHTML='';applyLook();buildHome();}
 $('#bProf').onclick=openProfile;$('#bPuz').onclick=openPuzzle;
-const styles={sharp:'Kaala · Black',white:'Safaid · White',mazahiya:'Mazedaar · Funky',shahi:'Royal',truck:'Karachi',friends:'Friends',mazahiya:'Comedy',classic:'Vintage',neon:'Midnight',udaas:'Melancholy',gold:'Gold',silver:'Silver'};
+const styles={sharp:'Black',white:'White',mazahiya:'Funky',shahi:'Royal',truck:'Karachi',friends:'Friends',classic:'Vintage',neon:'Midnight',udaas:'Melancholy',gold:'Gold',silver:'Silver'};
 function lobby(){
- S.crew=S.crew||(FRIENDS.some(f=>f.ava===S.ava)?'dost':'naye');
+ S.crew=S.crew||'naye';
  $('#lbHint').textContent=lang('Jhoot bolo. Pakre na jao.','Lie. Don\'t get caught.');
  const V=VENUES[S.venue];
  const f=V.img||(V.video?V.video+'.jpg':null);
@@ -1574,6 +1605,7 @@ function openMenu(){
     <h3>${ur?'Bande kaise dikhein':'Players view'}</h3><div class="chips">${[['upar',ur?'Upar se (table ke gird)':'From above'],['saamne',ur?'Saamne se':'Front']].map(([k,l])=>chip('view',k,l,(S.view||'upar')===k)).join('')}</div>
     <h3>Table</h3><div class="chips">${[['jagah',ur?'Sirf jagah':'Just the place'],['lakdi',ur?'Walnut':'Walnut'],['hara',ur?'Hara table':'Green table']].map(([k,l])=>chip('table',k,l,(S.table||'jagah')===k)).join('')}</div>
     <h3>${ur?'Kis ke saath khelna hai':'Who you play with'}</h3><div class="chips">${chip('crew','naye',ur?'Naye log (bane hue chehre)':'New people (drawn faces)',S.crew!=='dost')}${chip('crew','dost',ur?'Mere dost (apni photos)':'My friends (own photos)',S.crew==='dost')}</div>
+    <h3>${ur?'Kaun kaun khelega (tap karke hatao)':'Who sits at the table (tap to remove)'}</h3><div class="pick">${(S.crew==='dost'?FRIENDS.filter(f=>f.ava!==S.ava).map(f=>[f.name,f.ava]):[]).concat(BOTS.map(([n])=>[n,'svg:'+n])).map(([n,a])=>`<button class="pk${S.off.includes(n)?' off':''}" data-off="${n}">${avaHTML(a,n)}<span>${n}</span></button>`).join('')}</div>
     <h3>${ur?'Game ki raftaar':'Game speed'}</h3><div class="chips">${[['aahista',ur?'Aahista':'Slow'],['normal','Normal'],['tez',ur?'Tez':'Fast']].map(([k,l])=>chip('speed',k,l,(S.speed||'aahista')===k)).join('')}</div>
     <h3>${ur?'Patte kaun baante':'Who deals'}</h3><div class="chips">${Object.entries(DEALER_OPTS).map(([k,l])=>chip('dealer',k,l,(S.dealer||'random')===k)).join('')}</div>`;
   if(menuTab==='place')body=`<h3>${ur?'Kahan khel rahe ho':'Where are you playing'}</h3><div class="grid">${Object.entries(VENUES).map(([k,V])=>`<button class="tile${S.venue===k?' on':''}" data-set="venue" data-v="${k}">${venueThumb(V)}<span>${V.n[S.lang].replace(/^\S+\s/,'')}</span></button>`).join('')}</div>`;
@@ -1610,6 +1642,7 @@ function openMenu(){
     openMenu();};
   p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.tab;openMenu();});
   p.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;S[k]=b.dataset.v;if(k==='view'&&S.view==='upar'&&(S.table||'jagah')==='jagah')S.table='lakdi';if(k==='view'&&G){buildSeats();render();}if(['table','dealer','back'].includes(k))S.look='';after(k);});
+  p.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const n=b.dataset.off,i=S.off.indexOf(n);i<0?S.off.push(n):S.off.splice(i,1);b.classList.toggle('off',i<0);save();});
   p.querySelectorAll('[data-tog]').forEach(r=>r.onclick=()=>{const k=r.dataset.tog;
     if(k==='dealerOn')S.dealer=S.dealer==='none'?'random':'none';
     else if(['amb','talk','pops','motion'].includes(k))S[k]=S[k]===false;
@@ -1634,16 +1667,37 @@ function deckVars(k){ // inline CSS vars so a preview can show a deck other than
     udaas:'--fbg:linear-gradient(180deg,#e7edf5,#c9d4e3);--fbd:#8aa0bd;--red:#8e4a6a;--blk:#334155;--cbg:linear-gradient(#dbe4f0,#b8c6da);--capbg:#475569'};
   return V[k];
 }
+let chatTab='emo',emoCopy=false;
+const EMOJIS='😂 🤣 😅 😎 😏 🤨 😒 🙄 😬 🤐 🤥 🤡 😇 🥲 😭 😤 😡 🤯 😱 🥶 🤑 🤔 🫣 🫡 🙈 🙊 👀 👍 👎 👏 🙏 💪 🤝 ✌️ 🤞 👋 🫵 🔥 💯 ❤️ 💔 ⭐ 🎉 🏆 🃏 ♠️ ♥️ ♦️ ♣️ ☕ 🍵 🍅 🩴 💸 🐐 🐔 🦊 🐍 🚀 💣 ⏰'.split(' ');
+function stickerMake(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{
+  const cap=(prompt(S.lang==='ur'?'Sticker par kya likhna hai? (khaali chhor sakte ho)':'Text on the sticker? (can be empty)')||'').slice(0,18);
+  const cv=document.createElement('canvas'),Z=200;cv.width=cv.height=Z;const x=cv.getContext('2d'),m=Math.min(img.width,img.height);
+  x.beginPath();x.arc(Z/2,Z/2,Z/2-4,0,7);x.closePath();x.save();x.clip();x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,Z,Z);x.restore();
+  x.lineWidth=6;x.strokeStyle='#fff';x.stroke();
+  if(cap){x.font='900 30px Arial';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#000';x.strokeText(cap,Z/2,Z-18);x.fillStyle='#fff';x.fillText(cap,Z/2,Z-18);}
+  S.stk.unshift(cv.toDataURL('image/webp',.8));S.stk=S.stk.slice(0,16);save();URL.revokeObjectURL(img.src);chatTab='stk';$('#bChat').onclick();};img.src=URL.createObjectURL(f);};inp.click();}
 $('#bChat').onclick=()=>{
-  S.mine=S.mine||[];
-  const p=panel('chatp',`<div class="emos" style="margin:0 0 calc(var(--u)*1)">${['👍','😂','😡','🤡','🔥','🫡'].map(e=>`<button class="ln">${e}</button>`).join('')}</div>
-   <div class="lines">${CHAT[S.lang].concat(CITY[S.lang]).map(l=>`<button class="ln">${esc(l)}</button>`).join('')}</div>
+  S.mine=S.mine||[];const ur=S.lang==='ur';
+  const tabs=`<div class="ctabs">${[['emo','😀 Emoji'],['stk',ur?'🖼️ Mere stickers':'🖼️ My stickers'],['txt',ur?'💬 Jumle':'💬 Lines']].map(([k,l])=>`<button class="ctab${chatTab===k?' on':''}" data-ct="${k}">${l}</button>`).join('')}</div>`;
+  if(chatTab==='emo'||chatTab==='stk'){
+    const body=chatTab==='emo'?`<div class="chips" style="margin-bottom:6px"><button class="chip${emoCopy?'':' on'}" data-ec="0">${ur?'Tap = bhejo':'Tap = send'}</button><button class="chip${emoCopy?' on':''}" data-ec="1">${ur?'Tap = copy':'Tap = copy'}</button></div><div class="egrid">${EMOJIS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`
+      :`<div class="sgrid"><button class="snew" id="stkNew">＋<small>${ur?'Photo se banao':'Make from photo'}</small></button>${S.stk.map((u,k)=>`<div class="stit"><img src="${u}" data-s="${k}" alt=""><span class="sx" data-sdel="${k}">✕</span><a class="sdl" download="bluff-sticker-${k+1}.webp" href="${u}">⬇</a></div>`).join('')}</div><p style="opacity:.7;font-size:.85em;margin-top:6px">${ur?'Photo chuno, gol sticker ban jayega. Tap karo to table par bhejo, ⬇ se save karo.':'Pick a photo and it becomes a round sticker. Tap to send it to the table, ⬇ to save it.'}</p>`;
+    const p=panel('chatp',tabs+body);p.style.maxHeight='calc(100% - var(--u)*10)';p.style.overflow='auto';
+    p.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{chatTab=b.dataset.ct;$('#bChat').onclick();});
+    p.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{emoCopy=b.dataset.ec==='1';$('#bChat').onclick();});
+    p.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;if(emoCopy){navigator.clipboard&&navigator.clipboard.writeText(e).then(()=>toast(e+(ur?' copy ho gaya':' copied'),false,1200),()=>toast(e));return;}if(G)say(ME,'<span style="font-size:2em">'+e+'</span>');closePanels();});
+    const sn=p.querySelector('#stkNew');if(sn)sn.onclick=stickerMake;
+    p.querySelectorAll('[data-s]').forEach(im=>im.onclick=()=>{if(G)say(ME,'<img class="stk" src="'+S.stk[+im.dataset.s]+'" alt="">',3200);closePanels();});
+    p.querySelectorAll('[data-sdel]').forEach(x=>x.onclick=()=>{S.stk.splice(+x.dataset.sdel,1);save();$('#bChat').onclick();});
+    return;}
+  const p=panel('chatp',`${tabs}<div class="lines">${CHAT[S.lang].concat(CITY[S.lang]).map(l=>`<button class="ln">${esc(l)}</button>`).join('')}</div>
    <h3>${t('mine')}</h3><div class="lines">${S.mine.map((l,k)=>`<button class="ln mine" data-k="${k}">${esc(l)} <span data-del="${k}" style="float:right;opacity:.6">✕</span></button>`).join('')}</div>
    <div style="display:flex;gap:6px;margin-top:calc(var(--u)*.8)"><input id="mineIn" maxlength="40" placeholder="${esc(t('minePh'))}" style="flex:1;font:inherit;font-weight:800;padding:calc(var(--u)*.7);border-radius:calc(var(--u)*1);border:2px solid #f59e0b;user-select:text;-webkit-user-select:text"><button class="opt on" id="mineAdd">＋</button></div>`);
   p.style.maxHeight='calc(100% - var(--u)*10)';p.style.overflow='auto';
+  p.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{chatTab=b.dataset.ct;$('#bChat').onclick();});
   p.querySelector('#mineAdd').onclick=()=>{const v=p.querySelector('#mineIn').value.trim();if(!v)return;S.mine.unshift(v.slice(0,40));S.mine=S.mine.slice(0,12);save();$('#bChat').onclick();};
   p.querySelectorAll('[data-del]').forEach(x=>x.onclick=e=>{e.stopPropagation();S.mine.splice(+x.dataset.del,1);save();$('#bChat').onclick();});
-  p.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{say(ME,esc(b.dataset.k!==undefined?S.mine[+b.dataset.k]:b.textContent));closePanels();
+  p.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{if(b.dataset.ct)return;say(ME,esc(b.dataset.k!==undefined?S.mine[+b.dataset.k]:b.textContent));closePanels();
     if(G&&Math.random()<.5){const j=1+Math.floor(Math.random()*(G.players.length-1));setTimeout(()=>say(j,pickR(LINES[S.lang].happyBot.concat(LINES[S.lang].sadBot))),1200);}});
 };
 $('#bMic').onclick=()=>{S.sound=!S.sound;save();applyLook();rainAudio(S.sound&&rainIsOn);sfx('tap')};
@@ -1720,11 +1774,13 @@ function openFun(i){
   const fr=FRIENDS.find(f=>f.name===G.players[i].name);
   const p=panel('fun',`${fr&&fr.bio?`<div style="font-weight:800;opacity:.75;margin-bottom:4px">${fr.bio}</div>`:''}<h3>${t('funQ',{p:nm})}</h3><div class="funs">
     <button data-f="chappal"><span>🩴</span>${t('fChappal')}</button><button data-f="tom"><span>🍅</span>${t('fTom')}</button>
-    <button data-f="light"><span>💡</span>${t('fLight')}</button><button data-f="nikal"><span>👋</span>${t('fNikal')}</button></div>`);
+    <button data-f="light"><span>💡</span>${t('fLight')}</button><button data-f="nikal"><span>👋</span>${t('fNikal')}</button></div>
+    <button class="mbtn" data-f="off" style="margin-top:8px;width:100%">🚫 ${S.lang==='ur'?'Agli game se hatao':'Remove from next games'}</button>`);
   const a=seatEl(i).querySelector('.ava').getBoundingClientRect(),st=stage.getBoundingClientRect();
   let x=a.left+a.width/2-p.offsetWidth/2,y=a.bottom+8;x=Math.max(8,Math.min(x,st.width-p.offsetWidth-8));if(y+p.offsetHeight>st.height-8)y=a.top-p.offsetHeight-8;
   p.style.left=x+'px';p.style.top=Math.max(8,y)+'px';
   p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{closePanels();const f=b.dataset.f;
+    if(f==='off'){const n=G.players[i].name;if(!S.off.includes(n))S.off.push(n);save();toast(S.lang==='ur'?n+' agli game mein nahi aayega. Settings se wapas la sakte ho.':n+' will not sit in your next games. Bring them back in Settings.');return;}
     if(f==='chappal')throwAt(i,ME,'🩴');
     if(f==='tom')throwAt(i,ME,'🍅');
     if(f==='nikal'){say(i,'👋 '+(S.lang==='ur'?'Abey chal nikal!':'Get lost!'));}
