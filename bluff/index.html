@@ -267,7 +267,44 @@ body.four .card.s-C{color:#15803d}
   padding:calc(var(--u)*1.6);font-size:calc(var(--u)*1.8);font-weight:800;animation:pop2 .22s ease-out}
 .panel h3{font-family:var(--fx);font-weight:400;font-size:calc(var(--u)*2.2);color:#7c2d12;margin:calc(var(--u)*.9) 0 calc(var(--u)*.7)}
 .panel h3:first-child{margin-top:0}
-#menu{left:calc(var(--u)*2);top:calc(var(--u)*8.5);width:min(94vw,calc(var(--u)*52));max-height:calc(100% - var(--u)*10);overflow:auto}
+#menu{left:auto;right:0;top:0;bottom:0;width:min(94vw,470px);height:100%;max-height:none;border-radius:22px 0 0 22px;padding:0;
+  background:rgba(13,17,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f1f5f9;display:flex;flex-direction:column;overflow:hidden;
+  font-size:max(12px,calc(var(--u)*1.75));animation:slideIn .25s ease-out;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+#menu.still{animation:none}
+#menu>.xbtn{position:absolute;top:10px;right:12px;float:none;margin:0}
+.mhead{padding:14px 18px 8px;font:700 max(18px,calc(var(--u)*2.6)) var(--fx);color:#fde68a;letter-spacing:.5px}
+.mtabs{display:flex;gap:6px;padding:4px 12px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.08)}
+.mtab{flex:1 0 auto;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cbd5e1;font-weight:800;font-size:inherit;border:0}
+.mtab.on{background:linear-gradient(#fcd34d,#f59e0b);color:#1f1300}
+.mbody{flex:1;overflow:auto;padding:6px 16px 22px;-webkit-overflow-scrolling:touch}
+.mbody h3{color:#94a3b8;font:800 max(11px,calc(var(--u)*1.35)) Nunito,sans-serif;text-transform:uppercase;letter-spacing:.09em;margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.grid.g2{grid-template-columns:1fr 1fr}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:#1e293b;border:2px solid rgba(255,255,255,.06);aspect-ratio:4/3;color:#fff;font-weight:800;font-size:inherit;display:flex;align-items:flex-end;padding:0;text-align:left}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .em{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;background:linear-gradient(135deg,#334155,#0f172a)}
+.tile span{position:relative;width:100%;padding:16px 9px 7px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.tile.on{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.3)}
+.tile.on:after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#fbbf24;color:#1f1300;display:grid;place-items:center;font-weight:900;font-size:13px}
+.tile.look{aspect-ratio:auto;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;background:linear-gradient(160deg,#1e293b,#0f172a)}
+.tile.look.funky{background:linear-gradient(160deg,#7c2d12,#581c87)}
+.tile.look b{font-size:1.15em}.tile.look small{color:#cbd5e1;font-weight:700;line-height:1.35}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font-weight:800;cursor:pointer}
+.row small{display:block;color:#94a3b8;font-weight:700;font-size:.82em;margin-top:2px}
+.tog{flex:none;width:46px;height:26px;border-radius:999px;background:#475569;position:relative;transition:.2s;border:0;padding:0}
+.tog:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tog.on{background:#22c55e}.tog.on:after{left:23px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:800;font-size:inherit;border:1.5px solid transparent}
+.chip.on{background:rgba(251,191,36,.16);border-color:#fbbf24;color:#fde68a}
+.mbody .deckopt{background:#1e293b;color:#e2e8f0;border:2px solid transparent;font-size:inherit}
+.mbody .deckopt.on{background:rgba(251,191,36,.14);border-color:#fbbf24;color:#fde68a}
+.mbody .sw.on{outline-color:#fbbf24}
+.vol{display:flex;align-items:center;gap:10px;padding:6px 0 10px;color:#94a3b8;font-weight:800}
+.vol input{flex:1;accent-color:#fbbf24}
+.mbtn{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:900;font-size:inherit;border:1.5px solid rgba(255,255,255,.12);text-align:center}
+.mbtn.danger{background:rgba(239,68,68,.14);color:#fca5a5;border-color:rgba(239,68,68,.5)}
+@keyframes slideIn{from{transform:translateX(100%)}}
 .opts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8)}
 .opt{background:#fde7c7;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.7) calc(var(--u)*1.2);font-weight:900;font-size:calc(var(--u)*1.65);box-shadow:0 2px 0 #e9b77b;color:#5b2a06}
 .opt.on{background:#f59e0b;color:#fff;box-shadow:0 2px 0 #92400e}
@@ -514,10 +551,11 @@ function botMove(s,i,rnd=Math.random){
 /* ================= SETTINGS / TEXT ================= */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LS='bluff.v2';
-const S=Object.assign({lang:'ur',deck:'sharp',table:'hara',dealer:'random',back:'blue',venue:'bahadurabad',four:false,sound:true,pranks:true,vib:true,name:'',ava:'🙂',bots:3},
+const S=Object.assign({lang:'ur',deck:'sharp',table:'jagah',dealer:'random',back:'blue',venue:'bahadurabad',four:false,sound:true,pranks:true,vib:true,name:'',ava:'🙂',bots:3},
   (()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}})());
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-if(!S.v3){S.v3=1;S.deck='sharp';S.table=S.table||'hara';S.dealer=S.dealer||'random';}
+if(!S.v3){S.v3=1;S.deck='sharp';S.dealer=S.dealer||'random';}
+if(!S.v4){S.v4=1;S.table='jagah';}
 
 const RN={ur:{A:'Ikka',J:'Ghulam',Q:'Begum',K:'Badshah'},en:{A:'Ace',J:'Jack',Q:'Queen',K:'King'}};
 const rname=r=>RN[S.lang][r]||r;
@@ -610,7 +648,7 @@ const VENUES={
 
 /* ================= SOUND (Web Audio, no files) ================= */
 const AMB=new Audio();AMB.loop=true;AMB.volume=.35;
-function ambOn(){const V=VENUES[S.venue]||{};if(!G||!S.sound||!V.audio){AMB.pause();return;}
+function ambOn(){const V=VENUES[S.venue]||{};AMB.volume=S.ambVol??.35;if(!G||!S.sound||S.amb===false||!V.audio){AMB.pause();return;}
   const src='media/'+V.audio;if(!AMB.src.endsWith(src))AMB.src=src;AMB.play().catch(()=>{});}
 let AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC;}
@@ -730,13 +768,13 @@ const avaHTML=a=>a&&(a.startsWith('data:')||a.startsWith('media/'))?`<img src="$
 
 function applyLook(){
   document.body.dataset.deck=S.deck;document.body.dataset.back=S.back;document.body.classList.toggle('four',!!S.four);
-  stage.dataset.venue=S.venue;stage.dataset.table=S.table||'hara';document.documentElement.lang=S.lang==='ur'?'ur':'en';
+  stage.dataset.venue=S.venue;stage.dataset.table=S.table||'jagah';document.documentElement.lang=S.lang==='ur'?'ur':'en';
   $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#tagline').textContent=t('tagline');$('#nameIn').placeholder=S.lang==='ur'?'Naam likho':'Your name';
   $('#rotate').textContent=t('rotate');
   if(!VENUES[S.venue])S.venue='bahadurabad';
   const V=VENUES[S.venue],dec=$('#decor');dec.innerHTML='';
-  const bg=$('#bgm'),key=V.video||V.img||'';
-  if(bg.dataset.k!==key){bg.dataset.k=key;bg.innerHTML=V.video?`<video poster="media/${V.video}.jpg" autoplay muted loop playsinline preload="auto"><source src="media/${V.video}.mp4" type="video/mp4"><source src="media/${V.video}.webm" type="video/webm"></video>`:V.img?`<img src="media/${V.img}" alt="">`:'';
+  const bg=$('#bgm'),mv=V.video&&S.motion!==false,key=(mv?'v:':'i:')+(V.video||V.img||'');
+  if(bg.dataset.k!==key){bg.dataset.k=key;bg.innerHTML=(V.video&&!mv)?`<img src="media/${V.video}.jpg" alt="">`:V.video?`<video poster="media/${V.video}.jpg" autoplay muted loop playsinline preload="auto"><source src="media/${V.video}.mp4" type="video/mp4"><source src="media/${V.video}.webm" type="video/webm"></video>`:V.img?`<img src="media/${V.img}" alt="">`:'';
     const v=bg.querySelector('video');if(v)v.play().catch(()=>{});}
   ambOn();
   if(V.bulbs)dec.insertAdjacentHTML('beforeend','<div class="bulbs"></div>');
@@ -749,7 +787,7 @@ function applyLook(){
 let toastT;
 function toast(msg,warn,ms=2600){const b=$('#toastBox');b.innerHTML=`<div class="toast${warn?' warn':''}">${msg}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>b.innerHTML='',ms);}
 const seatEl=i=>$(`.seat[data-i="${i}"]`);
-function say(i,text,ms=2600){const s=seatEl(i);if(!s)return;s.querySelectorAll('.bubble').forEach(x=>x.remove());const b=document.createElement('div');
+function say(i,text,ms=2600){if(S.talk===false&&i!==ME)return;const s=seatEl(i);if(!s)return;s.querySelectorAll('.bubble').forEach(x=>x.remove());const b=document.createElement('div');
   const x=s.getBoundingClientRect().left;b.className='bubble'+(x<innerWidth/2?' r':'');b.innerHTML=text;s.appendChild(b);setTimeout(()=>b.remove(),ms);}
 function mood(i,e,ms=2200){const a=seatEl(i)?.querySelector('.ava');if(!a)return;a.querySelectorAll('.mood').forEach(x=>x.remove());const m=document.createElement('div');m.className='mood';m.textContent=e;a.appendChild(m);setTimeout(()=>m.remove(),ms);}
 function center(el){const r=el.getBoundingClientRect(),st=stage.getBoundingClientRect();return[r.left-st.left+r.width/2,r.top-st.top+r.height/2];}
@@ -975,7 +1013,7 @@ $('#playBots').onclick=()=>{ac();startGame();};
 $('#playOnline').onclick=()=>toast(t('soonT'),false,2600);
 
 /* ================= PANELS ================= */
-function closePanels(){$$('.panel,.scrim').forEach(x=>x.remove());}
+function closePanels(){menuOpen=false;$$('.panel,.scrim').forEach(x=>x.remove());}
 function panel(id,html,pos){closePanels();const sc=document.createElement('div');sc.className='scrim';sc.onclick=closePanels;
   const p=document.createElement('div');p.className='panel';p.id=id;
   p.innerHTML=`<button class="xbtn" aria-label="Band karo" title="${S.lang==='ur'?'Band karo':'Close'}">✕</button>`+html;
@@ -1007,32 +1045,68 @@ function showDealer(){let k=S.dealer||'random';if(k==='none')return null;if(k===
   const [a,n,l]=DEALERS[k]||DEALERS.larka;const d=document.createElement('div');d.className='dealer';
   d.innerHTML=`<div class="dface">${avaHTML(a)}</div><div class="dname">${n}</div><div class="dsay">${S.lang==='ur'?l:'Here are your cards!'}</div>`;
   $('#layer').appendChild(d);return d;}
+let menuTab='look',menuOpen=false;
+const PRESETS={
+ asli:{deck:'sharp',back:'blue',table:'jagah',pranks:false,pops:false,amb:true,talk:true,dealer:'seth',four:false},
+ funky:{deck:'mazahiya',back:'truck',table:'lakdi',pranks:true,pops:true,amb:true,talk:true,dealer:'joker'}};
+function venueThumb(V){const f=V.img?`media/${V.img}`:V.video?`media/${V.video}.jpg`:'';
+  return f?`<img src="${f}" alt="" loading="lazy">`:`<div class="em">${[...V.n.ur][0]}</div>`;}
 function openMenu(){
-  const opt=(set,v,label,on)=>`<button class="opt${on?' on':''}" data-set="${set}" data-v="${v}">${label}</button>`;
-  const p=panel('menu',`
-   <h3>${t('mRoom')}</h3><div class="opts">${Object.entries(VENUES).map(([k,V])=>opt('venue',k,V.n[S.lang],S.venue===k)).join('')}</div>
-   <h3>${t('mDeck')}</h3><div class="opts" id="decks"></div>
-   <h3>${S.lang==='ur'?'🟢 Table':'🟢 Table'}</h3><div class="opts">${[['hara',S.lang==='ur'?'Hara table':'Green table'],['lakdi',S.lang==='ur'?'Lakdi ka table':'Wooden table'],['jagah',S.lang==='ur'?'Sirf jagah':'Just the place']].map(([k,l])=>opt('table',k,l,(S.table||'hara')===k)).join('')}</div>
-   <h3>${S.lang==='ur'?'🤵 Patte kaun baante':'🤵 Who deals'}</h3><div class="opts">${Object.entries(DEALER_OPTS).map(([k,l])=>opt('dealer',k,l,(S.dealer||'random')===k)).join('')}</div>
-   <h3>${t('mBack')}</h3><div class="opts">${['shahi','black','gold','blue','red','truck','ajrak','cricket','neon'].map(b=>`<button class="sw back${S.back===b?' on':''}" data-back="${b}" data-set="back" data-v="${b}"></button>`).join('')}</div>
-   <h3>${t('mLang')}</h3><div class="opts">${opt('lang','ur','Roman Urdu',S.lang==='ur')}${opt('lang','en','English',S.lang==='en')}</div>
-   <h3>${t('mMore')}</h3><div class="opts">${opt('sound','',(S.sound?'🔊 ':'🔇 ')+t('sound'),S.sound)}${opt('pranks','',(S.pranks?'🐄 ':'🚫 ')+t('pranks'),S.pranks)}${opt('vib','','📳 '+t('vib'),S.vib)}${opt('rain','','🌧️ '+t('rain'),S.rain)}${opt('four','','🎨 '+t('fourC'),S.four)}<button class="opt" id="mRules">📖 ${t('rules')}</button><button class="opt" id="mLeave">🚪 ${t('leave')}</button></div>`);
+  const ur=S.lang==='ur',again=menuOpen&&$('#menu');
+  const TABS=[['look',ur?'🎨 Andaaz':'🎨 Style'],['place',ur?'📍 Jagah':'📍 Place'],['cards',ur?'🃏 Patte':'🃏 Cards'],['sound',ur?'🔊 Awaaz':'🔊 Sound'],['more',ur?'⚙️ Aur':'⚙️ More']];
+  const tog=(k,label,sub,on)=>`<div class="row" data-tog="${k}"><div>${label}${sub?`<small>${sub}</small>`:''}</div><span class="tog${on?' on':''}"></span></div>`;
+  const chip=(set,v,label,on)=>`<button class="chip${on?' on':''}" data-set="${set}" data-v="${v}">${label}</button>`;
+  let body='';
+  if(menuTab==='look')body=`<h3>${ur?'Game ka andaaz':'Overall look'}</h3><div class="grid g2">
+     <button class="tile look${S.look==='asli'?' on':''}" data-preset="asli"><b>📷 ${ur?'Asli':'Realistic'}</b><small>${ur?'Saaf patte, asli jagah, sirf asli awaaz, koi mazaaq nahi':'Sharp cards, real places, real sound only'}</small></button>
+     <button class="tile look funky${S.look==='funky'?' on':''}" data-preset="funky"><b>🤪 ${ur?'Mazedaar':'Funky'}</b><small>${ur?'Mazahiya patte, lakdi ka table, gadhe aur rickshaw ki awaazein':'Funny cards, wooden table, prank sounds'}</small></button></div>
+    <h3>Table</h3><div class="chips">${[['jagah',ur?'🏞️ Sirf jagah':'🏞️ Just the place'],['lakdi',ur?'🪵 Lakdi ka table':'🪵 Wooden table'],['hara',ur?'🟢 Hara table':'🟢 Green table']].map(([k,l])=>chip('table',k,l,(S.table||'jagah')===k)).join('')}</div>
+    <h3>${ur?'Patte kaun baante':'Who deals'}</h3><div class="chips">${Object.entries(DEALER_OPTS).map(([k,l])=>chip('dealer',k,l,(S.dealer||'random')===k)).join('')}</div>`;
+  if(menuTab==='place')body=`<h3>${ur?'Kahan khel rahe ho':'Where are you playing'}</h3><div class="grid">${Object.entries(VENUES).map(([k,V])=>`<button class="tile${S.venue===k?' on':''}" data-set="venue" data-v="${k}">${venueThumb(V)}<span>${V.n[S.lang].replace(/^\S+\s/,'')}</span></button>`).join('')}</div>`;
+  if(menuTab==='cards')body=`<h3>${ur?'Patte ka design':'Card design'}</h3><div class="grid" id="decks"></div>
+    <h3>${ur?'Patte ki back':'Card back'}</h3><div class="chips">${['blue','red','black','gold','shahi','truck','ajrak','cricket','neon'].map(b=>`<button class="sw back${S.back===b?' on':''}" data-back="${b}" data-set="back" data-v="${b}"></button>`).join('')}</div>
+    <h3>${ur?'Aur':'More'}</h3>${tog('four',ur?'🎨 4 rang ke patte':'🎨 4-colour suits',ur?'Eent neela, chirri hari, taake jaldi pehchano':'Diamonds blue, clubs green',S.four)}`;
+  if(menuTab==='sound')body=`<h3>${ur?'Awaaz':'Sound'}</h3>
+    ${tog('sound',ur?'🔊 Saari awaaz':'🔊 All sound',ur?'Band karo to sab chup':'Master switch',S.sound)}
+    ${tog('amb',ur?'🌊 Jagah ki asli awaaz':'🌊 Real place sound',ur?'Paani, lehrein, park ke log (Do Darya, Sea View, Hilal Park)':'Water, waves, park crowd',S.amb!==false)}
+    <div class="vol">🔈<input type="range" id="ambVol" min="0" max="100" value="${Math.round((S.ambVol??.35)*100)}">🔊</div>
+    ${tog('pranks',ur?'🫏 Mazaaq wali awaazein':'🫏 Prank sounds',ur?'Gadha, gaaye, rickshaw, light jaana, achanak baarish':'Donkey, cow, rickshaw, power cut',S.pranks)}
+    ${tog('rain',ur?'🌧️ Baarish hamesha':'🌧️ Rain always on','',S.rain)}
+    ${tog('vib',ur?'📳 Vibrate':'📳 Vibrate','',S.vib)}`;
+  if(menuTab==='more')body=`<h3>${ur?'Kya dikhe, kya nahi':'Show or hide'}</h3>
+    ${tog('dealerOn',ur?'🤵 Patte baantne wala':'🤵 Dealer character',ur?'Game shuru par aa kar gayab ho jata hai':'Appears at the start, then leaves',S.dealer!=='none')}
+    ${tog('talk',ur?'🗨️ Doston ki baatein':'🗨️ Bot chatter',ur?'Younus, Uzair waghera ke jumle':'Lines from the bots',S.talk!==false)}
+    ${tog('pops',ur?'💬 Jagah ki pattiyan':'💬 Place pop-ups',ur?'"Chai tayyar hai!" jaisi choti pattiyan':'Small "Tea is ready!" notes',S.pops!==false)}
+    ${tog('motion',ur?'🎞️ Chalti video background':'🎞️ Moving video background',ur?'Band karo to sirf photo, internet bachega':'Off = still photo, saves data',S.motion!==false)}
+    <h3>${ur?'Zubaan':'Language'}</h3><div class="chips">${chip('lang','ur','Roman Urdu',S.lang==='ur')}${chip('lang','en','English',S.lang==='en')}</div>
+    <button class="mbtn" id="mRules">📖 ${t('rules')}</button>
+    ${G?`<button class="mbtn danger" id="mLeave">🚪 ${t('leave')}</button>`:''}`;
+  const p=panel('menu',`<div class="mhead">${ur?'Settings':'Settings'}</div><div class="mtabs">${TABS.map(([k,l])=>`<button class="mtab${menuTab===k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="mbody">${body}</div>`);
+  if(again)p.classList.add('still');menuOpen=true;
   const decks=p.querySelector('#decks');
-  [['sharp','✨ Tez / saaf'],['shahi','👑 Shahi'],['neon','🖤 Black neon'],['gold','🥇 Gold'],['silver','🥈 Silver'],['classic','🃏 Seedha'],['mazahiya','🤪 Mazahiya'],['udaas','😭 Udaas']].forEach(([k,l])=>{
+  if(decks)[['sharp','✨ Tez / saaf'],['shahi','👑 Shahi'],['neon','🖤 Black neon'],['gold','🥇 Gold'],['silver','🥈 Silver'],['classic','🃏 Seedha'],['mazahiya','🤪 Mazahiya'],['udaas','😭 Udaas']].forEach(([k,l])=>{
     const b=document.createElement('button');b.className='deckopt'+(S.deck===k?' on':'');const m=document.createElement('div');m.className='mini';
-    const old=document.body.dataset.deck;document.body.dataset.deck=k;['KH','QS','AD'].forEach(c=>m.appendChild(cardEl(c,'calc(var(--u)*5.4)')));document.body.dataset.deck=old;
-    m.style.cssText='';b.dataset.deckPreview=k;b.append(m,l);b.onclick=()=>{S.deck=k;save();applyLook();openMenu();};decks.appendChild(b);});
-  // the minis must render with their own deck look
-  p.querySelectorAll('[data-deck-preview]').forEach(b=>b.querySelector('.mini').setAttribute('style',deckVars(b.dataset.deckPreview)));
-  p.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;
-    if(['sound','pranks','vib','four','rain'].includes(k))S[k]=!S[k];else S[k]=b.dataset.v;save();applyLook();
+    const old=document.body.dataset.deck;document.body.dataset.deck=k;['KH','QS','AD'].forEach(c=>m.appendChild(cardEl(c,'34px')));document.body.dataset.deck=old;
+    m.setAttribute('style',deckVars(k)||'');b.append(m,l);b.onclick=()=>{S.deck=k;S.look='';save();applyLook();openMenu();};decks.appendChild(b);});
+  const after=k=>{save();applyLook();
     if(k==='pranks'){S.pranks?startAmb():stopAmb();}
     if(k==='rain')S.rain?rainOn():rainOff();
-    if(k==='sound'&&!S.sound)rainAudio(false); else if(k==='sound'&&rainIsOn)rainAudio(true);
+    if(k==='sound'){if(!S.sound)rainAudio(false);else if(rainIsOn)rainAudio(true);}
     if(k==='venue'){sfx(pickR(VENUES[S.venue].amb)[0]);startAmb();}
-    openMenu();});
-  p.querySelector('#mRules').onclick=()=>{closePanels();panel('chatp',`<h3>📖 ${t('rules')}</h3><div style="white-space:pre-line;line-height:1.6">${t('rules_txt')}</div>`);};
-  p.querySelector('#mLeave').onclick=()=>{closePanels();askLeave();};
+    openMenu();};
+  p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.tab;openMenu();});
+  p.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;S[k]=b.dataset.v;if(['table','dealer','back'].includes(k))S.look='';after(k);});
+  p.querySelectorAll('[data-tog]').forEach(r=>r.onclick=()=>{const k=r.dataset.tog;
+    if(k==='dealerOn')S.dealer=S.dealer==='none'?'random':'none';
+    else if(['amb','talk','pops','motion'].includes(k))S[k]=S[k]===false;
+    else S[k]=!S[k];
+    if(k==='pranks')S.look='';after(k);});
+  p.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const k=b.dataset.preset;Object.assign(S,PRESETS[k]);S.look=k;
+    if(k==='asli'&&!VENUES[S.venue].img&&!VENUES[S.venue].video)S.venue='bahadurabad';
+    S.pranks?startAmb():stopAmb();after('look');});
+  const vol=p.querySelector('#ambVol');if(vol)vol.oninput=()=>{S.ambVol=vol.value/100;AMB.volume=S.ambVol;save();};
+  const mr=p.querySelector('#mRules');if(mr)mr.onclick=()=>{closePanels();panel('chatp',`<h3>📖 ${t('rules')}</h3><div style="white-space:pre-line;line-height:1.6">${t('rules_txt')}</div>`);};
+  const ml=p.querySelector('#mLeave');if(ml)ml.onclick=()=>{closePanels();askLeave();};
 }
 function deckVars(k){ // inline CSS vars so a preview can show a deck other than the active one
   const V={classic:'--fbg:linear-gradient(180deg,#fff,#f3f0ea);--fbd:#cfc8bb;--red:#e0242b;--blk:#1f2433;--cbg:#f3f4f6;--capbg:#374151',
@@ -1090,7 +1164,7 @@ function prank(){
   const V=VENUES[S.venue];
   if(V.light&&!lightUsed&&G.seq>25&&Math.random()<.25){lightUsed=true;powerCut();}
   else if(!rainIsOn&&S.venue!=='cafe'&&S.venue!=='shaadi'&&Math.random()<(V.rainy?.3:.12)){rainOn();toast(t('rainStart'),false,2400);rainT=setTimeout(()=>{if(!S.rain)rainOff();},45000);}
-  else{const [snd,e,txt]=pickR(V.amb);sfx(snd);
+  else{const [snd,e,txt]=pickR(V.amb);sfx(snd);if(S.pops===false){startAmb();return;}
     const el=document.createElement('div');el.className='amb';el.textContent=e+' '+txt;
     const left=Math.random()<.5;el.style.top=(24+Math.random()*14)+'%';el.style[left?'left':'right']='3%';
     $('#layer').appendChild(el);setTimeout(()=>el.remove(),2800);}
