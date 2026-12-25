@@ -668,8 +668,24 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.snew{aspect-ratio:1;border:2px dashed #e8c57d88;border-radius:50%;background:none;color:inherit;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}.snew small{font-size:10px;font-weight:700}
 .stit{position:relative}.stit img{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer}.sx,.sdl{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:12px;display:grid;place-items:center;text-decoration:none;cursor:pointer}.sx{right:0}.sdl{left:0}
 .bubble img.stk{display:block;width:calc(var(--u)*11);height:auto;border-radius:50%}
-#actions .rankchip{font:700 clamp(12px,2.8vh,17px) Montserrat,Arial;background:#fff8e6;color:#1a120a;border:2px solid #edc579;border-radius:20px;padding:6px 14px;white-space:nowrap}#actions .rankchip b{color:#b3263a;font-size:1.15em}
-@media(orientation:landscape){#seats .seat.me.sit{left:50%!important;top:calc(var(--handTop,62vh) - 11.5vh)!important;bottom:auto!important;width:auto!important;display:flex;flex-direction:row;align-items:center;gap:6px;transform:translateX(-50%);z-index:4}#seats .seat.me.sit .ava{width:10vh!important;height:10vh!important;flex:none}#seats .seat.me.sit .name{margin:0!important;max-width:none!important;width:auto!important;overflow:visible!important;white-space:nowrap}#seats .seat.me .claimtag{left:auto!important;right:108%!important;bottom:20%!important;border-radius:12px 12px 3px 12px}#game .center{top:39%!important}}
+.rk{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .25em;border-radius:5px;background:#fff;color:#b3263a;border:1.5px solid #b3263a;font:800 .9em Montserrat,Arial;line-height:1;vertical-align:middle;margin:0 1px}
+#game .claim{font:600 clamp(12px,2.6vh,16px) Montserrat,Arial!important;letter-spacing:0!important;text-transform:none}
+#game .claim .cc{display:flex;flex-direction:column;align-items:center;gap:3px}
+#game .claim .rk.big{width:clamp(44px,12vh,74px);height:clamp(44px,12vh,74px);border-radius:50%;font-size:clamp(20px,6vh,38px);border:3px solid #edc579;box-shadow:0 0 0 3px #b3263a,0 4px 14px #000a}
+#game .claim .cc small{font:700 clamp(10px,2.2vh,13px) Montserrat,Arial!important;letter-spacing:.08em!important;text-transform:uppercase;color:#f3d295;margin:0!important}
+#game .claim .cwho{margin-top:4px;color:#fff;font-size:clamp(11px,2.4vh,15px);white-space:nowrap}
+#game .claim .chint{margin-top:3px;color:#ffd27a;font-size:clamp(10px,2.2vh,13px);white-space:nowrap}
+#hand .card .cover{position:absolute!important;inset:-1px;width:auto!important;height:auto!important;border-radius:inherit;z-index:9;margin:0!important}
+#hand.idle,.hand.idle{opacity:1!important}
+#rpop{position:absolute;inset:0;z-index:40;background:#0008;display:grid;place-items:center;pointer-events:auto}
+#rpop .rbox{position:relative;background:#1b120c;border:1px solid #edc57966;border-radius:16px;padding:16px 18px;max-width:min(92vw,520px);box-shadow:0 20px 50px #000c;text-align:center;color:#f3dfae;font-family:Montserrat,Arial}
+#rpop h3{margin:0 0 4px;font:700 clamp(15px,3.4vh,20px) Montserrat,Arial}#rpop p{margin:0 0 12px;opacity:.75;font-size:13px}
+#rpop .rgrid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#rpop .rgrid button{width:clamp(38px,8vh,52px);height:clamp(38px,8vh,52px);border-radius:50%;border:2px solid #edc579;background:#fff8e6;color:#1a120a;font:800 clamp(15px,3.4vh,20px) Montserrat,Arial;cursor:pointer}
+#rpop .rgrid button.have{box-shadow:0 0 0 3px #2f9e5a}#rpop .rgrid button:active{background:#edc579}
+#actions .act em.blf{display:block;font:600 clamp(9px,2vh,12px) Montserrat,Arial;font-style:normal;opacity:.8;margin-top:1px}
+#rpop .rx{position:absolute;right:8px;top:6px;background:none;border:0;color:#f3dfae;font-size:18px;cursor:pointer}
+#xx-rankchip{font:700 clamp(12px,2.8vh,17px) Montserrat,Arial;background:#fff8e6;color:#1a120a;border:2px solid #edc579;border-radius:20px;padding:6px 14px;white-space:nowrap}#actions .rankchip b{color:#b3263a;font-size:1.15em}
+@media(orientation:landscape){#seats .seat.me.sit{left:50%!important;top:calc(var(--handTop,62vh) - 9.5vh)!important;bottom:auto!important;width:auto!important;display:flex;flex-direction:row;align-items:center;gap:6px;transform:translateX(-50%);z-index:4}#seats .seat.me.sit .ava{width:8.5vh!important;height:8.5vh!important;flex:none}#seats .seat.me.sit .name{margin:0!important;max-width:none!important;width:auto!important;overflow:visible!important;white-space:nowrap}#seats .seat.me .claimtag{left:auto!important;right:108%!important;bottom:20%!important;border-radius:12px 12px 3px 12px}#game .center{top:40%!important}}
 #pot .n{position:absolute!important;top:-6px!important;right:-12px!important;left:auto!important;bottom:auto!important;font-size:0!important;width:auto!important;transform:none!important}#pot .n:after{content:attr(data-n);font:700 12px Montserrat,Arial;background:#edc579;color:#17120c;border-radius:10px;padding:2px 7px;display:block}
 #game #bFun{right:calc(12% + 58px)}@media(orientation:portrait){#game #bFun{right:calc(22% + 58px)}}
 .mhint{opacity:.7;font-size:.85em;margin:0 0 8px}.mwho{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mw{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;background:none;border:2px solid transparent;border-radius:10px;padding:4px;color:inherit;font:700 11px Montserrat,Arial}.mw.on{border-color:#edc579;background:#edc57926}.mw img,.mw svg{width:40px;height:40px;border-radius:50%;object-fit:cover}
@@ -1277,7 +1293,7 @@ function buildSeats(){
     if(i===ME){d.className='seat me sit';
       d.innerHTML=`<div class="ava">${avaHTML(p.ava,p.name)}<span class="badge"></span></div><div class="name"></div><div class="status"></div>`;}
     else{const k=(i-ME-1+n)%n,f=m===1?.5:k/(m-1),e=2*f-1;
-      d.className='seat sit';if(innerWidth>innerHeight){const ang=(m===1?270:195+150*k/(m-1))*Math.PI/180;d.style.left=(50+41*Math.cos(ang))+'%';d.style.top=(52+33*Math.sin(ang))+'%';}else{d.style.left=(50+e*(m>2?36:28))+'%';d.style.top=(20+11*e*e)+'%';}
+      d.className='seat sit';if(innerWidth>innerHeight){const ang=(m===1?270:195+150*k/(m-1))*Math.PI/180;d.style.left=(50+41*Math.cos(ang))+'%';d.style.top=(51+33*Math.sin(ang))+'%';}else{d.style.left=(50+e*(m>2?36:28))+'%';d.style.top=(20+11*e*e)+'%';}
       d.innerHTML=`<div class="ava">${avaHTML(p.ava,p.name)}<span class="badge"></span></div>${bodySVG(p,false)}<div class="fan"></div><div class="name"></div><div class="status"></div>`;}
     d.querySelector('.name').textContent=i===ME?t('you'):p.name;
     d.querySelector('.ava').onclick=()=>i===ME?openProfile():openFun(i);
@@ -1319,6 +1335,15 @@ $('#recap').onclick=()=>{
 };
 const UR_N={2:'Dukki',3:'Tikki',4:'Chauka',5:'Panja',6:'Chhakka',7:'Satta',8:'Attha',9:'Nehla',10:'Dehla'};
 function claimWords(n,r){if(S.lang==='ur')return n+' '+(UR_N[r]||rname(r));return n+' '+({2:'Two',3:'Three',4:'Four',5:'Five',6:'Six',7:'Seven',8:'Eight',9:'Nine',10:'Ten'}[r]||rname(r))+(n>1&&r!=='?'?(r==='6'?'es':'s'):'')}
+const rk=(r,c='')=>`<span class="rk${c}">${r}</span>`;
+function claimHTML(o){const last=G.last,ur=S.lang==='ur';
+  if(last){const r=last.rank||G.claim;let h=`<div class="cc">${rk(r,' big')}<small>${ur?'Is round ka patta':'This round'}</small></div>`;
+    return h;}
+  return `<div class="cc">${rk('?',' big')}<small>${ur?'Naya round':'New round'}</small></div><div class="cwho">${G.turn!==ME?esc(pname(G.turn))+(ur?' shuru karega':' starts'):(ur?'Aap shuru karo: '+o.min+'–4 patte chuno':'You start: pick '+o.min+'–4 cards')}</div>`;}
+function rankPopup(){const ur=S.lang==='ur';$('#rpop')?.remove();const have=new Set([...sel].map(rankOf));
+  const d=document.createElement('div');d.id='rpop';d.innerHTML=`<div class="rbox"><button class="rx" aria-label="Close">✕</button><h3>${ur?'Kya bol kar phenkna hai?':'What do you call them?'}</h3><p>${ur?sel.size+' patte · jo marzi bolo, jhoot bhi chalega':sel.size+' cards · say anything, bluffing is allowed'}</p><div class="rgrid">${RANKS.map(k=>`<button data-r="${k}" class="${have.has(k)?'have':''}">${k}</button>`).join('')}</div></div>`;
+  $('#layer').appendChild(d);d.querySelector('.rx').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};
+  d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{d.remove();selRank=b.dataset.r;human({type:'play',cards:[...sel],rank:selRank});});}
 function render(){
   if(!G)return;const o=options(G,ME),myTurn=G.turn===ME&&G.phase!=='over';
   // seats
@@ -1338,8 +1363,7 @@ function render(){
   else cl.innerHTML=`<div class="lbl">${t('claim')}</div><div class="big q">?</div><div class="sub">${t('newRound')}</div>`;
   // hand
   {const last=G.last;cl.style.textAlign=last?'left':'center';
-  cl.innerHTML=last?'<small>'+esc(pname(last.p))+lang(' ne chala',' played')+'</small>'+claimWords(last.cards.length,last.rank)
-   :'<small>'+lang('Naya round','New round')+'</small>'+(G.turn!==ME?esc(pname(G.turn))+lang(' shuru karega',' opens'):sel.size<o.min?lang(o.min+' patte chuno','Select '+o.min+(o.min===1?' card':' cards')):lang('Kaunsa patta bologe?','Choose a rank'));}
+  cl.style.textAlign='center';cl.innerHTML=claimHTML(o);}
  const me=G.players[ME],hand=$('#hand');
   const order=c=>RANKS.indexOf(rankOf(c))*4+SUITS.indexOf(suitOf(c));
   const sorted=me.hand.slice().sort((a,b)=>order(a)-order(b));
@@ -1347,7 +1371,8 @@ function render(){
   const key=sorted.join()+'|'+(document.body.dataset.deck||'');
   if(hand.dataset.key!==key){hand.dataset.key=key;hand.innerHTML='';sorted.forEach(c=>{const d=cardEl(c);d.onclick=()=>toggleCard(c);hand.appendChild(d);});fitHand();}
   [...hand.children].forEach(d=>d.classList.toggle('sel',sel.has(d.dataset.c)));
-  hand.classList.toggle('idle',busy||!myTurn||!o.play);stage.style.setProperty('--handTop',(hand.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px');
+  const idle=busy||!myTurn||!o.play;hand.classList.toggle('idle',idle);
+  [...hand.children].forEach(d=>{const cv=d.querySelector('.cover');if(idle&&!cv){const b=backEl('cover');d.appendChild(b);}else if(!idle&&cv)cv.remove();});stage.style.setProperty('--handTop',(hand.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px');
   // actions
   renderActions(o,myTurn);
 }
@@ -1367,19 +1392,20 @@ function renderActions(o,myTurn){
   if(o.reveal){
     a.append(btn('a-green','👀',t('show'), '10 s',()=>human({type:'show'})),btn('a-orange','🙊',t('concede'),t('concedeS'),()=>human({type:'concede'})));return;}
   if(o.burn){a.append(btn('a-orange','🔥',t('burn'),t('burnS'),()=>human({type:'burn'})),btn('a-green','🃏',t('add'),t('addS'),()=>human({type:'add'})));return;}
-  if(o.pickRank&&sel.size>=o.min&&selRank){const c=document.createElement('button');c.className='rankchip';c.innerHTML=(S.lang==='ur'?'Bolo: ':'Call: ')+'<b>'+selRank+'</b> ✎';c.onclick=()=>{selRank=null;render();};a.appendChild(c);}
-  if(o.pickRank&&sel.size>=o.min&&!selRank){
+  if(false){
     const r=document.createElement('div');r.className='ranks';r.innerHTML=`<span>${t('callIt')}:</span>`;
     const have=new Set(G.players[ME].hand.map(rankOf));
     RANKS.forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k===selRank)b.classList.add('on');if(have.has(k))b.classList.add('have');b.onclick=()=>{selRank=k;render();};r.appendChild(b);});
     a.appendChild(r);
   }
   if(o.check)a.appendChild(btn('a-red','🤥',t('check'),t('checkS'),()=>human({type:'check'})));
-  if(o.play&&!(o.pickRank&&sel.size<o.min)){const r=o.pickRank?(selRank||'?'):G.claim;
-    a.appendChild(btn('a-green','🃏',sel.size>=o.min?lang('Chalo: ','Play ')+claimWords(sel.size,r):lang(o.min+' patte chunein',o.min===1?'Select a card':'Select 2 cards'),t('playS'),()=>{
-      if(!sel.size){toast(t('MIN'),true,1600);return;}
-      if(o.pickRank&&!selRank){toast(t('RANK'),true,1600);return;}
-      human({type:'play',cards:[...sel],rank:selRank});}));a.lastChild.disabled=sel.size<o.min||(o.pickRank&&!selRank);}
+  if(o.play){const ok=sel.size>=o.min;
+    const label=!ok?lang(o.min>1?o.min+' patte chuno':'Patta chuno',o.min>1?'Pick '+o.min+' cards':'Pick a card'):o.pickRank?lang(sel.size+' patte phenko',' Throw '+sel.size+' cards'):lang(sel.size+' phenko as ','Throw '+sel.size+' as ')+rk(G.claim);
+    const bluff=!o.pickRank&&G.claim&&[...sel].some(c=>rankOf(c)!==G.claim);
+    a.appendChild(btn('a-green','🃏',label+(bluff?`<em class="blf">${lang('Jhoot · sab '+G.claim+' maane jayenge','Bluff · all count as '+G.claim)}</em>`:''),t('playS'),()=>{
+      if(sel.size<o.min){toast(t('MIN'),true,1600);return;}
+      if(o.pickRank){rankPopup();return;}
+      human({type:'play',cards:[...sel]});}));a.lastChild.disabled=!ok;}
   if(o.pass)a.appendChild(btn('a-blue','🙈',t('pass'),t('passS'),()=>human({type:'pass'})));
   if(o.reveal===false&&!o.play&&!o.pass&&!o.check&&!o.burn)a.innerHTML=`<div class="wait">…</div>`;
 }
@@ -1404,8 +1430,8 @@ async function handleEv(ev){const id=gameId;
   const pot=$('#pot');
   switch(ev.type){
   case 'play':{
-    status[ev.p]='';setTag(ev.p,'<b>'+esc(claimWords(ev.n,G.last?.rank||G.claim))+'</b>');
-    $('#claim').innerHTML='<small>'+esc(pname(ev.p))+lang(' ne chala',' played')+'</small>'+claimWords(ev.n,G.last?.rank||G.claim);
+    status[ev.p]='';setTag(ev.p,ev.n+' × '+rk(G.last?.rank||G.claim));
+    $('#claim').innerHTML=claimHTML(null);
     const mineEls=ev.p===ME?[...$('#hand').querySelectorAll('.card.sel')]:[];
     if(mineEls.length){sfx('flick');await Promise.all(mineEls.map((el,k)=>{const pr=fly(()=>backEl(),el,pot,{dur:560*spd(),delay:k*80*spd(),spin:(k%2?1:-1)*18});el.style.visibility='hidden';return pr;}));
       if(id!==gameId)return;sfx('land');render();await sleep(1500);if(id!==gameId)return;
