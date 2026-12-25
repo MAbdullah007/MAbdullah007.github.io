@@ -668,6 +668,14 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.snew{aspect-ratio:1;border:2px dashed #e8c57d88;border-radius:50%;background:none;color:inherit;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}.snew small{font-size:10px;font-weight:700}
 .stit{position:relative}.stit img{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer}.sx,.sdl{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:12px;display:grid;place-items:center;text-decoration:none;cursor:pointer}.sx{right:0}.sdl{left:0}
 .bubble img.stk{display:block;width:calc(var(--u)*11);height:auto;border-radius:50%}
+#actions .rankchip{font:700 clamp(12px,2.8vh,17px) Montserrat,Arial;background:#fff8e6;color:#1a120a;border:2px solid #edc579;border-radius:20px;padding:6px 14px;white-space:nowrap}#actions .rankchip b{color:#b3263a;font-size:1.15em}
+@media(orientation:landscape){#seats .seat.me.sit{left:50%!important;top:calc(var(--handTop,62vh) - 11.5vh)!important;bottom:auto!important;width:auto!important;display:flex;flex-direction:row;align-items:center;gap:6px;transform:translateX(-50%);z-index:4}#seats .seat.me.sit .ava{width:10vh!important;height:10vh!important;flex:none}#seats .seat.me.sit .name{margin:0!important;max-width:none!important;width:auto!important;overflow:visible!important;white-space:nowrap}#seats .seat.me .claimtag{left:auto!important;right:108%!important;bottom:20%!important;border-radius:12px 12px 3px 12px}#game .center{top:39%!important}}
+#pot .n{position:absolute!important;top:-6px!important;right:-12px!important;left:auto!important;bottom:auto!important;font-size:0!important;width:auto!important;transform:none!important}#pot .n:after{content:attr(data-n);font:700 12px Montserrat,Arial;background:#edc579;color:#17120c;border-radius:10px;padding:2px 7px;display:block}
+#game #bFun{right:calc(12% + 58px)}@media(orientation:portrait){#game #bFun{right:calc(22% + 58px)}}
+.mhint{opacity:.7;font-size:.85em;margin:0 0 8px}.mwho{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mw{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;background:none;border:2px solid transparent;border-radius:10px;padding:4px;color:inherit;font:700 11px Montserrat,Arial}.mw.on{border-color:#edc579;background:#edc57926}.mw img,.mw svg{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.mbio{font-size:.85em;opacity:.75;margin-bottom:6px}.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;border:1px solid #0002;background:#f4efe6;color:#2a1d10;font:700 12px Montserrat,Arial}.mgrid button span{font-size:26px}.mgrid button small{font-size:10px;opacity:.7}.mgrid button.on{background:#cfe3ff}
+.fartc{position:absolute;left:60%;top:30%;font-size:calc(var(--u)*5);animation:fartUp 1.9s ease-out forwards;filter:hue-rotate(70deg) saturate(2);pointer-events:none}@keyframes fartUp{0%{opacity:0;transform:scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(40%,-120%) scale(2.2)}}
+.burnfx .bcard{animation:burnDown 2.4s var(--d) ease-in forwards!important;transform:rotate(var(--r)) translateX(calc(var(--r)*.9px))}@keyframes burnDown{0%{clip-path:inset(0 0 0 0);filter:none}18%{filter:sepia(.8) saturate(2.4) brightness(1.15);box-shadow:0 0 18px 6px #ff7a1fcc}60%{clip-path:inset(45% 0 0 0);filter:sepia(1) brightness(.45)}100%{clip-path:inset(100% 0 0 0);filter:brightness(.1);opacity:.2}}
 @media(orientation:portrait){#actions .act{font-size:clamp(11px,3.5vw,15px)!important;white-space:normal!important;line-height:1.15;padding-left:4px!important;padding-right:4px!important}#claim small{white-space:nowrap;font-size:3vw}}
 #lbRow #bInst{color:#17120c;background:#edc579;border-radius:6px;padding:8px 12px}
 #lbRow #bInst.hide{display:none}
@@ -719,6 +727,7 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
 <dialog id="journal"><form method="dialog"><button aria-label="Close">×</button></form><h3></h3><ol></ol></dialog>
     <button class="ib menu" id="bMenu" aria-label="Menu">☰</button>
     <button class="ib chat" id="bChat" aria-label="Chat">Chat</button>
+    <button class="ib fun" id="bFun" aria-label="Fun">😜 Masti</button>
     <button class="ib mic off" id="bMic" aria-label="Mic">🔇</button>
     <div id="rotate">📱↻ Phone tircha karo, maza aayega</div>
     <div id="seats"></div>
@@ -998,6 +1007,9 @@ const SFX={
  ding:()=>{osc({f:1320,t:.8,v:.15});osc({f:1980,t:.5,v:.06});},
  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>osc({type:'triangle',f,t:.4,v:.18,at:i*.13}));},
  turn:()=>{osc({f:880,t:.15,v:.12});osc({f:1175,t:.2,v:.1,at:.12});},
+ slap:()=>{noise({t:.07,v:.5,hp:1800});osc({f:420,f2:160,t:.08,v:.25});},
+ fart:()=>{osc({type:'sawtooth',f:92,f2:58,t:.75,v:.22,vib:16,vibf:26,lp:420});noise({t:.6,v:.1,lp:320});},
+ crash:()=>{noise({t:.35,v:.45,lp:1200});osc({type:'square',f:140,f2:50,t:.3,v:.15});},
  bonk:()=>{osc({type:'sine',f:300,f2:80,t:.25,v:.4});noise({t:.08,v:.25,lp:1500});},
  splat:()=>{noise({t:.25,v:.4,lp:700});osc({f:150,f2:60,t:.2,v:.2});},
  moo:()=>osc({type:'sawtooth',f:150,f2:100,t:1.4,v:.3,lp:520,vib:4,vibf:5}),
@@ -1265,7 +1277,7 @@ function buildSeats(){
     if(i===ME){d.className='seat me sit';
       d.innerHTML=`<div class="ava">${avaHTML(p.ava,p.name)}<span class="badge"></span></div><div class="name"></div><div class="status"></div>`;}
     else{const k=(i-ME-1+n)%n,f=m===1?.5:k/(m-1),e=2*f-1;
-      d.className='seat sit';d.style.left=(50+e*(m>2?36:28))+'%';d.style.top=(20+11*e*e)+'%';
+      d.className='seat sit';if(innerWidth>innerHeight){const ang=(m===1?270:195+150*k/(m-1))*Math.PI/180;d.style.left=(50+41*Math.cos(ang))+'%';d.style.top=(52+33*Math.sin(ang))+'%';}else{d.style.left=(50+e*(m>2?36:28))+'%';d.style.top=(20+11*e*e)+'%';}
       d.innerHTML=`<div class="ava">${avaHTML(p.ava,p.name)}<span class="badge"></span></div>${bodySVG(p,false)}<div class="fan"></div><div class="name"></div><div class="status"></div>`;}
     d.querySelector('.name').textContent=i===ME?t('you'):p.name;
     d.querySelector('.ava').onclick=()=>i===ME?openProfile():openFun(i);
@@ -1319,7 +1331,7 @@ function render(){
   // pot
   const pot=$('#pot');pot.style.position=G.pile.length?"relative":"absolute";pot.style.visibility=G.pile.length?"visible":"hidden";pot.querySelectorAll('.back,.n').forEach(x=>x.remove());
   const k=Math.min(G.pile.length,5);for(let j=0;j<k;j++){const b=backEl();b.style.transform=`rotate(${[-14,9,-4,15,-9][j]}deg) translate(${[-8,6,-3,4,0][j]}%,${[0,-4,3,-2,1][j]}%)`;pot.appendChild(b);}
-  pot.insertAdjacentHTML('beforeend',`<div class="n">${G.pile.length?t('pileN',{n:G.pile.length}):t('pileE')}</div>`);
+  pot.insertAdjacentHTML('beforeend',`<div class="n" data-n="${G.pile.length}">${G.pile.length?t('pileN',{n:G.pile.length}):t('pileE')}</div>`);
   // claim
   const cl=$('#claim');
   if(G.claim){const L=G.last;cl.innerHTML=`<div class="lbl">${t('claim')}: ${rname(G.claim)}</div><div class="mcs">${mcRow(L?L.cards.length:1,G.claim)}</div>`+(L?`<div class="sub">${esc(t('lastBy2',{p:pname(L.p)}))}</div>`:'');}
@@ -1335,7 +1347,7 @@ function render(){
   const key=sorted.join()+'|'+(document.body.dataset.deck||'');
   if(hand.dataset.key!==key){hand.dataset.key=key;hand.innerHTML='';sorted.forEach(c=>{const d=cardEl(c);d.onclick=()=>toggleCard(c);hand.appendChild(d);});fitHand();}
   [...hand.children].forEach(d=>d.classList.toggle('sel',sel.has(d.dataset.c)));
-  hand.classList.toggle('idle',busy||!myTurn||!o.play);
+  hand.classList.toggle('idle',busy||!myTurn||!o.play);stage.style.setProperty('--handTop',(hand.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px');
   // actions
   renderActions(o,myTurn);
 }
@@ -1355,7 +1367,8 @@ function renderActions(o,myTurn){
   if(o.reveal){
     a.append(btn('a-green','👀',t('show'), '10 s',()=>human({type:'show'})),btn('a-orange','🙊',t('concede'),t('concedeS'),()=>human({type:'concede'})));return;}
   if(o.burn){a.append(btn('a-orange','🔥',t('burn'),t('burnS'),()=>human({type:'burn'})),btn('a-green','🃏',t('add'),t('addS'),()=>human({type:'add'})));return;}
-  if(o.pickRank&&sel.size>=o.min){
+  if(o.pickRank&&sel.size>=o.min&&selRank){const c=document.createElement('button');c.className='rankchip';c.innerHTML=(S.lang==='ur'?'Bolo: ':'Call: ')+'<b>'+selRank+'</b> ✎';c.onclick=()=>{selRank=null;render();};a.appendChild(c);}
+  if(o.pickRank&&sel.size>=o.min&&!selRank){
     const r=document.createElement('div');r.className='ranks';r.innerHTML=`<span>${t('callIt')}:</span>`;
     const have=new Set(G.players[ME].hand.map(rankOf));
     RANKS.forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k===selRank)b.classList.add('on');if(have.has(k))b.classList.add('have');b.onclick=()=>{selRank=k;render();};r.appendChild(b);});
@@ -1700,6 +1713,7 @@ $('#bChat').onclick=()=>{
   p.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{if(b.dataset.ct)return;say(ME,esc(b.dataset.k!==undefined?S.mine[+b.dataset.k]:b.textContent));closePanels();
     if(G&&Math.random()<.5){const j=1+Math.floor(Math.random()*(G.players.length-1));setTimeout(()=>say(j,pickR(LINES[S.lang].happyBot.concat(LINES[S.lang].sadBot))),1200);}});
 };
+$('#bFun').onclick=()=>openMasti();
 $('#bMic').onclick=()=>{S.sound=!S.sound;save();applyLook();rainAudio(S.sound&&rainIsOn);sfx('tap')};
 const BADGES={first:['🏆 Pehli jeet','Ek game jeeto'],clean:['😇 Saaf haath','Bina pakre jeeto'],cop:['👮 Thanedaar','Ek game mein 3 jhoot pakro'],
  crowd:['🎪 Mela','6+ bandon ke saath jeeto'],puz5:['🧠 Dimaag','5 paheliyan lagataar'],puz20:['🎓 Ustaad','20 paheliyan hal karo']};
@@ -1769,31 +1783,39 @@ function openPuzzle(){
       <button class="mbtn" id="pzNext" style="background:linear-gradient(#fcd34d,#f59e0b);color:#1f1300">${ur?'Agli paheli →':'Next →'}</button>`;
     p.querySelector('#pzNext').onclick=openPuzzle;});
 }
-function openFun(i){
-  funTarget=i;const nm=pname(i);
-  const fr=FRIENDS.find(f=>f.name===G.players[i].name);
-  const p=panel('fun',`${fr&&fr.bio?`<div style="font-weight:800;opacity:.75;margin-bottom:4px">${fr.bio}</div>`:''}<h3>${t('funQ',{p:nm})}</h3><div class="funs">
-    <button data-f="chappal"><span>🩴</span>${t('fChappal')}</button><button data-f="tom"><span>🍅</span>${t('fTom')}</button>
-    <button data-f="light"><span>💡</span>${t('fLight')}</button><button data-f="nikal"><span>👋</span>${t('fNikal')}</button></div>
-    <button class="mbtn" data-f="off" style="margin-top:8px;width:100%">🚫 ${S.lang==='ur'?'Agli game se hatao':'Remove from next games'}</button>`);
-  const a=seatEl(i).querySelector('.ava').getBoundingClientRect(),st=stage.getBoundingClientRect();
-  let x=a.left+a.width/2-p.offsetWidth/2,y=a.bottom+8;x=Math.max(8,Math.min(x,st.width-p.offsetWidth-8));if(y+p.offsetHeight>st.height-8)y=a.top-p.offsetHeight-8;
-  p.style.left=x+'px';p.style.top=Math.max(8,y)+'px';
-  p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{closePanels();const f=b.dataset.f;
-    if(f==='off'){const n=G.players[i].name;if(!S.off.includes(n))S.off.push(n);save();toast(S.lang==='ur'?n+' agli game mein nahi aayega. Settings se wapas la sakte ho.':n+' will not sit in your next games. Bring them back in Settings.');return;}
-    if(f==='chappal')throwAt(i,ME,'🩴');
-    if(f==='tom')throwAt(i,ME,'🍅');
-    if(f==='nikal'){say(i,'👋 '+(S.lang==='ur'?'Abey chal nikal!':'Get lost!'));}
-    if(f==='light'){mood(i,'🕯️',2500);say(i,S.lang==='ur'?'Abey! Meri light kis ne kaati? 😡':'Hey! Who cut my power? 😡');}
-    if(f!=='nikal'&&Math.random()<.5)setTimeout(()=>say(i,pline(i,'sadBot')),1300);
-  });
+const MASTI=[['slap','👋','Thappad','Slap'],['shoe','👞','Joota','Shoe'],['chappal','🩴','Chappal','Slipper'],['chair','🪑','Kursi','Chair'],['tom','🍅','Tamatar','Tomato'],['fart','💨','Paad','Fart'],['rain','🌧️','Baarish','Rain'],['light','💡','Light gayi','Power cut']];
+function openFun(i){openMasti(i);}
+function openMasti(i){
+  if(!G)return;const ur=S.lang==='ur';const opp=G.players.map((p,j)=>j).filter(j=>j!==ME);
+  if(i===undefined||i===ME)i=funTarget!=null&&funTarget!==ME&&opp.includes(funTarget)?funTarget:opp[0];funTarget=i;
+  const fr=FRIENDS.find(f=>f.name===G.players[i].name&&G.players[i].bot);
+  const p=panel('chatp',`<h3>${ur?'Masti':'Fun'}</h3><p class="mhint">${ur?'Pehle banda chuno, phir kya karna hai':'Pick a player, then what to do'}</p>
+    <div class="mwho">${opp.map(j=>`<button class="mw${j===i?' on':''}" data-w="${j}">${avaHTML(G.players[j].ava,G.players[j].name)}<span>${esc(pname(j))}</span></button>`).join('')}</div>
+    ${fr&&fr.bio?`<div class="mbio">${fr.bio}</div>`:''}
+    <div class="mgrid">${MASTI.map(([k,e,u,en])=>`<button data-m="${k}"${k==='rain'&&rainIsOn?' class="on"':''}><span>${e}</span>${ur?u:en}${k==='rain'?`<small>${rainIsOn?(ur?'Band karo':'Turn off'):(ur?'Chalao':'Turn on')}</small>`:''}</button>`).join('')}</div>
+    <button class="mbtn" data-m="off" style="margin-top:10px;width:100%">🚫 ${ur?'Is ko agli game se hatao':'Remove from next games'}</button>`);
+  p.style.maxHeight='calc(100% - var(--u)*10)';p.style.overflow='auto';
+  p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>openMasti(+b.dataset.w));
+  p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;closePanels();doMasti(k,i);});
 }
-function throwAt(to,from,emo){
+function doMasti(k,i){const ur=S.lang==='ur';
+  if(k==='off'){const n=G.players[i].name;if(!S.off.includes(n))S.off.push(n);save();toast(ur?n+' agli game mein nahi aayega. Settings se wapas la sakte ho.':n+' will not sit in your next games. Bring them back in Settings.');return;}
+  if(k==='rain'){if(rainIsOn){S.rain=false;rainOff();}else{S.rain=true;rainOn();toast(t('rainStart'),false,2000);}save();return;}
+  if(k==='light'){if(typeof powerCut==='function')powerCut();else{mood(i,'🕯️',2500);}return;}
+  if(k==='fart'){sfx('fart');const a=seatEl(ME)?.querySelector('.ava');if(a){const c=document.createElement('div');c.className='fartc';c.textContent='💨';a.appendChild(c);setTimeout(()=>c.remove(),2000);}
+    const others=G.players.map((p,j)=>j).filter(j=>j!==ME);others.forEach((j,n)=>setTimeout(()=>mood(j,pickR(['🤢','😷','🤮','😵']),2000),400+n*150));
+    setTimeout(()=>say(pickR(others),pickR(ur?['Chhi! Kis ne kiya? 🤢','Abey khidki kholo 😷','Yeh kya tha bhai 😵','Chai mein kuch mila tha kya? 🤮']:['Ew! Who did that? 🤢','Open a window 😷','What was that 😵'])),900);return;}
+  const E={slap:'👋',shoe:'👞',chappal:'🩴',chair:'🪑',tom:'🍅'}[k];throwAt(i,ME,E,k);
+  if(Math.random()<.6)setTimeout(()=>say(i,pline(i,'sadBot')),1300);
+}
+function throwAt(to,from,emo,kind){
   const f=()=>{const d=document.createElement('div');d.className='flyemo';d.textContent=emo;return d;};
-  fly(f,seatEl(from).querySelector('.ava'),seatEl(to).querySelector('.ava'),{dur:650,spin:760,arc:110}).then(()=>{
+  const fast=kind==='slap';
+  fly(f,seatEl(from).querySelector('.ava'),seatEl(to).querySelector('.ava'),{dur:fast?320:650,spin:fast?0:760,arc:fast?20:110}).then(()=>{
     const a=seatEl(to).querySelector('.ava');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
-    sfx(emo==='🍅'?'splat':'bonk');if(to===ME)vib([50,30,50]);
-    toast(emo==='🍅'?t('tomHit',{p:pname(to)}):t('chappalHit',{p:pname(to)}),false,1800);});
+    sfx(emo==='🍅'?'splat':kind==='slap'?'slap':kind==='chair'?'crash':'bonk');if(to===ME)vib([50,30,50]);
+    const ur=S.lang==='ur',nm=pname(to),M={slap:ur?'👋 '+nm+' ko zordaar thappad!':'👋 '+nm+' got slapped!',shoe:ur?'👞 '+nm+' ko joota para!':'👞 '+nm+' got a shoe!',chair:ur?'🪑 '+nm+' par kursi aa giri!':'🪑 A chair hit '+nm+'!'};
+    toast(M[kind]||(emo==='🍅'?t('tomHit',{p:nm}):t('chappalHit',{p:nm})),false,1800);});
 }
 
 /* ================= PRANKS (random venue sounds) ================= */

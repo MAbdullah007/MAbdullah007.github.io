@@ -1,5 +1,5 @@
 /* Bluff offline worker: game opens without internet after the first visit. */
-const V='bluff-v5';
+const V='bluff-v6';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'media/walnut.webp','media/ava-f1.jpg','media/ava-f2.jpg','media/ava-f3.jpg','media/ava-f4.jpg',
  'media/bg-bahadurabad.jpg','media/bg-luckyone.jpg','media/bg-shaadi.jpg',
