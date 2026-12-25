@@ -641,6 +641,17 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
 @keyframes tagIn{from{transform:scale(.6);opacity:0}}
 #seats .seat.sit.turn .ava{animation:turnGlow 1.2s ease-in-out infinite alternate}
 @keyframes turnGlow{from{box-shadow:0 0 0 3px #f7ce7655,0 0 10px #efbc5588}to{box-shadow:0 0 0 4px #f7ce76aa,0 0 24px #efbc55}}
+#home{position:fixed!important;inset:0!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;padding:0 6%!important;background:linear-gradient(90deg,#0a0604f2 0,#0a0604b0 40%,#0a060455 75%,#0a060488),url(media/walnut.webp) center/cover no-repeat,#0e0906!important}
+#home.hide{display:none!important}
+#home aside{position:absolute;left:6%;top:50%;transform:translateY(-50%);background:none!important;padding:0!important;display:block!important;max-width:42%}
+#home aside>div{display:none!important}
+#home aside h1{font-size:clamp(40px,7vw,104px)!important;letter-spacing:.14em;color:#f3dfae!important;text-shadow:0 4px 18px #000c}
+#home #lbHint{margin-top:10px;color:#e8c57dcc;font:600 clamp(11px,1.4vw,15px) Montserrat,Arial;letter-spacing:.06em}
+#home section{width:min(460px,48vw);background:#0c0805c4;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #e8c57d38;border-radius:16px;padding:14px 22px!important;box-shadow:0 20px 50px #000a;align-self:center}
+#home section>div{min-height:clamp(46px,11vh,74px)!important}
+#home nav button{white-space:nowrap}
+@media(orientation:portrait){#home{flex-direction:column!important;justify-content:center;padding:6%!important;background:linear-gradient(#0a0604cc,#0a0604ee),url(media/walnut.webp) center/cover!important}#home aside{position:static;transform:none;max-width:none;text-align:center;margin-bottom:18px}#home section{width:100%}}
+.claimtag{top:auto!important;bottom:-4%}
 #lbRow{display:flex;gap:14px;justify-content:space-between}
 #lbRow #bInst{color:#17120c;background:#edc579;border-radius:6px;padding:8px 12px}
 #lbRow #bInst.hide{display:none}
@@ -661,9 +672,8 @@ body[data-look=funky] #actions .act,body[data-look=funky] #actions .wait{font-fa
   <div id="rain"></div>
 
   <!-- ===== HOME ===== -->
-  <dialog id="pick"><button style="float:right" onclick="this.parentNode.close()">Close</button><h2></h2><article></article></dialog><div id="home"><aside id="scene"><h1>BLUFF</h1><div><small>KARACHI</small><h2 id="placeTitle"></h2><button id="lbVenue" onclick="picker('Venue')"></button></div></aside>
+  <dialog id="pick"><button style="float:right" onclick="this.parentNode.close()">Close</button><h2></h2><article></article></dialog><div id="home"><aside id="scene"><h1>BLUFF</h1><p id="lbHint"></p><div><small>KARACHI</small><h2 id="placeTitle"></h2><button id="lbVenue" onclick="picker('Venue')"></button></div></aside>
 <section><div><span id="who"></span><button id="lbProf" onclick="picker('Profile')"></button></div>
-<div><span id="lbCrew"></span><nav id="crews"></nav></div>
 <div><span id="lbOpp"></span><nav id="counts"></nav></div>
 <div><span id="lbSpd"></span><nav id="paces"></nav></div>
 <div><span id="lbDeck"></span><button id="deckPick" onclick="picker('Deck')"></button></div>
@@ -1467,6 +1477,7 @@ $('#bProf').onclick=openProfile;$('#bPuz').onclick=openPuzzle;
 const styles={sharp:'Kaala · Black',white:'Safaid · White',mazahiya:'Mazedaar · Funky',shahi:'Royal',truck:'Karachi',friends:'Friends',mazahiya:'Comedy',classic:'Vintage',neon:'Midnight',udaas:'Melancholy',gold:'Gold',silver:'Silver'};
 function lobby(){
  S.crew=S.crew||(FRIENDS.some(f=>f.ava===S.ava)?'dost':'naye');
+ $('#lbHint').textContent=lang('Jhoot bolo. Pakre na jao.','Lie. Don\'t get caught.');
  const V=VENUES[S.venue];
  const f=V.img||(V.video?V.video+'.jpg':null);
  $('#scene').style.backgroundImage='linear-gradient(#08100bb0,transparent 32%,#08100bed),'+(f?'url(media/'+f+')':'radial-gradient(#754731,#181615)');
@@ -1474,9 +1485,9 @@ function lobby(){
  $('#who').innerHTML=avaHTML(S.ava)+esc(S.name||lang('Aap','You'));
  $('#deckPick').textContent=styles[S.deck]+'  ›';
  $('#start').textContent=lang(S.bots+' bots ke saath khelo','Play with '+S.bots+' bots');
- [['lbVenue','Jagah badlo →','Change venue →'],['lbProf','Profile badlo','Edit profile'],['lbCrew','Kis ke saath','Play with'],['lbOpp','Kitne bande','Opponents'],['lbSpd','Raftaar','Speed'],['lbDeck','Patte','Deck'],['lbPuz','Paheliyan','Puzzles'],['lbSet','Settings','Settings']].forEach(([id,u,e])=>$('#'+id).textContent=lang(u,e));
+ [['lbVenue','Jagah badlo →','Change venue →'],['lbProf','Profile badlo','Edit profile'],['lbOpp','Kitne bande','Opponents'],['lbSpd','Raftaar','Speed'],['lbDeck','Patte','Deck'],['lbPuz','Paheliyan','Puzzles'],['lbSet','Settings','Settings']].forEach(([id,u,e])=>$('#'+id).textContent=lang(u,e));
  const ib=$('#bInst');if(ib&&ib.parentNode.id!=='lbRow')$('#lbRow').insertBefore(ib,$('#lbSet'));
- for(const [id,key,items] of [['crews','crew',[['dost',lang('Mere dost','My friends')],['naye',lang('Naye log','New people')]]],['counts','bots',[[2,2],[3,3],[4,4],[5,5]]],['paces','speed',[['aahista',lang('Aahista','Slow')],['normal','Normal'],['tez',lang('Tez','Fast')]]]]){
+ for(const [id,key,items] of [['counts','bots',[[2,2],[3,3],[4,4],[5,5]]],['paces','speed',[['aahista',lang('Aahista','Slow')],['normal','Normal'],['tez',lang('Tez','Fast')]]]]){
  const el=$('#'+id);el.replaceChildren();for(let [v,l] of items){let b=document.createElement('button');b.textContent=l;b.className=S[key]===v?'on':'';b.onclick=()=>{S[key]=v;save();lobby()};el.append(b)}}
 }
 function picker(type){
@@ -1562,6 +1573,7 @@ function openMenu(){
      <button class="tile look funky${S.look==='funky'?' on':''}" data-preset="funky"><b>${ur?'Mazedaar':'Funky'}</b><small>${ur?'Mazahiya patte, lakdi ka table, gadhe aur rickshaw ki awaazein':'Funny cards, wooden table, prank sounds'}</small></button></div>
     <h3>${ur?'Bande kaise dikhein':'Players view'}</h3><div class="chips">${[['upar',ur?'Upar se (table ke gird)':'From above'],['saamne',ur?'Saamne se':'Front']].map(([k,l])=>chip('view',k,l,(S.view||'upar')===k)).join('')}</div>
     <h3>Table</h3><div class="chips">${[['jagah',ur?'Sirf jagah':'Just the place'],['lakdi',ur?'Walnut':'Walnut'],['hara',ur?'Hara table':'Green table']].map(([k,l])=>chip('table',k,l,(S.table||'jagah')===k)).join('')}</div>
+    <h3>${ur?'Kis ke saath khelna hai':'Who you play with'}</h3><div class="chips">${chip('crew','naye',ur?'Naye log (bane hue chehre)':'New people (drawn faces)',S.crew!=='dost')}${chip('crew','dost',ur?'Mere dost (apni photos)':'My friends (own photos)',S.crew==='dost')}</div>
     <h3>${ur?'Game ki raftaar':'Game speed'}</h3><div class="chips">${[['aahista',ur?'Aahista':'Slow'],['normal','Normal'],['tez',ur?'Tez':'Fast']].map(([k,l])=>chip('speed',k,l,(S.speed||'aahista')===k)).join('')}</div>
     <h3>${ur?'Patte kaun baante':'Who deals'}</h3><div class="chips">${Object.entries(DEALER_OPTS).map(([k,l])=>chip('dealer',k,l,(S.dealer||'random')===k)).join('')}</div>`;
   if(menuTab==='place')body=`<h3>${ur?'Kahan khel rahe ho':'Where are you playing'}</h3><div class="grid">${Object.entries(VENUES).map(([k,V])=>`<button class="tile${S.venue===k?' on':''}" data-set="venue" data-v="${k}">${venueThumb(V)}<span>${V.n[S.lang].replace(/^\S+\s/,'')}</span></button>`).join('')}</div>`;
