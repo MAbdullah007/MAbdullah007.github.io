@@ -1,7 +1,7 @@
 /* Bluff offline worker: game opens without internet after the first visit. */
-const V='bluff-v3';
+const V='bluff-v4';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
- 'media/ava-f1.jpg','media/ava-f2.jpg','media/ava-f3.jpg','media/ava-f4.jpg',
+ 'media/walnut.webp','media/ava-f1.jpg','media/ava-f2.jpg','media/ava-f3.jpg','media/ava-f4.jpg',
  'media/bg-bahadurabad.jpg','media/bg-luckyone.jpg','media/bg-shaadi.jpg',
  'media/do-darya.jpg','media/hilal-park.jpg','media/sea-rocks.jpg','media/sea-sunset.jpg',
  'media/amb-do-darya.m4a','media/amb-hilal-park.m4a','media/amb-sea-rocks.m4a'];
